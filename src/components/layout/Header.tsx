@@ -1,0 +1,184 @@
+import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Menu, X, Globe } from 'lucide-react';
+import { Button } from '../ui/Button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../ui/Select';
+import { cn } from '../../lib/utils';
+import { supportedLanguages, type LanguageCode } from '../../i18n';
+
+interface NavItem {
+  label: string;
+  href: string;
+}
+
+export function Header() {
+  const { t, i18n } = useTranslation();
+  const location = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const navItems: NavItem[] = [
+    { label: t('nav.home'), href: '/' },
+    { label: t('nav.samples'), href: '/samples' },
+    { label: t('nav.species'), href: '/species' },
+    { label: t('nav.about'), href: '/about' },
+  ];
+
+  const handleLanguageChange = (lang: string) => {
+    i18n.changeLanguage(lang as LanguageCode);
+  };
+
+  const isActivePath = (path: string) => {
+    if (path === '/') {
+      return location.pathname === '/';
+    }
+    return location.pathname.startsWith(path);
+  };
+
+  return (
+    <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container mx-auto flex h-16 items-center justify-between px-4">
+        {/* Logo */}
+        <Link
+          to="/"
+          className="flex items-center space-x-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm"
+        >
+          <span className="text-xl font-bold text-ocean-700" aria-hidden="true">
+            🦈
+          </span>
+          <span className="hidden font-bold sm:inline-block">
+            {t('app.title')}
+          </span>
+        </Link>
+
+        {/* Desktop Navigation */}
+        <nav
+          className="hidden md:flex md:items-center md:space-x-6"
+          aria-label="Main navigation"
+        >
+          {navItems.map((item) => (
+            <Link
+              key={item.href}
+              to={item.href}
+              className={cn(
+                'text-sm font-medium transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm px-1',
+                isActivePath(item.href)
+                  ? 'text-primary'
+                  : 'text-muted-foreground'
+              )}
+              aria-current={isActivePath(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        {/* Right side controls */}
+        <div className="flex items-center space-x-4">
+          {/* Language Selector */}
+          <div className="hidden sm:block">
+            <Select
+              value={i18n.language}
+              onValueChange={handleLanguageChange}
+            >
+              <SelectTrigger
+                className="w-[130px]"
+                aria-label={t('accessibility.languageSelector')}
+              >
+                <Globe className="mr-2 h-4 w-4" aria-hidden="true" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {supportedLanguages.map((lang) => (
+                  <SelectItem key={lang.code} value={lang.code}>
+                    {lang.nativeName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Auth Button (placeholder) */}
+          <Button variant="outline" size="sm" asChild>
+            <Link to="/login">{t('nav.signIn')}</Link>
+          </Button>
+
+          {/* Mobile menu button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-menu"
+            aria-label={
+              mobileMenuOpen
+                ? t('accessibility.menuClose')
+                : t('accessibility.menuOpen')
+            }
+          >
+            {mobileMenuOpen ? (
+              <X className="h-6 w-6" aria-hidden="true" />
+            ) : (
+              <Menu className="h-6 w-6" aria-hidden="true" />
+            )}
+          </Button>
+        </div>
+      </div>
+
+      {/* Mobile Navigation */}
+      {mobileMenuOpen && (
+        <nav
+          id="mobile-menu"
+          className="border-t md:hidden"
+          aria-label="Mobile navigation"
+        >
+          <div className="container mx-auto space-y-1 px-4 py-4">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                to={item.href}
+                className={cn(
+                  'block rounded-md px-3 py-2 text-base font-medium transition-colors',
+                  isActivePath(item.href)
+                    ? 'bg-primary/10 text-primary'
+                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                )}
+                onClick={() => setMobileMenuOpen(false)}
+                aria-current={isActivePath(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </Link>
+            ))}
+
+            {/* Mobile Language Selector */}
+            <div className="px-3 py-2">
+              <Select
+                value={i18n.language}
+                onValueChange={handleLanguageChange}
+              >
+                <SelectTrigger aria-label={t('accessibility.languageSelector')}>
+                  <Globe className="mr-2 h-4 w-4" aria-hidden="true" />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {supportedLanguages.map((lang) => (
+                    <SelectItem key={lang.code} value={lang.code}>
+                      {lang.nativeName}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </nav>
+      )}
+    </header>
+  );
+}

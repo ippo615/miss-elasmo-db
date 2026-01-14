@@ -1,0 +1,183 @@
+/**
+ * Samples List Page
+ * Displays all shark specimen samples with filtering and actions
+ */
+
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { Plus, Loader2, AlertCircle, Trash2, MapPin } from 'lucide-react';
+import { Button } from '../components/ui/Button';
+import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
+import { useSpecimens } from '../hooks/useSpecimens';
+import { useSpecies } from '../hooks/useSpecies';
+import { isMockMode } from '../lib/mock-data';
+import { toTitleCase } from '../lib/utils';
+
+export function SamplesPage() {
+  const { t } = useTranslation();
+  const { specimens, isLoading, error, deleteSpecimen } = useSpecimens();
+  const { getSpeciesById } = useSpecies();
+
+  const handleDelete = async (id: string) => {
+    if (window.confirm('Are you sure you want to delete this specimen?')) {
+      await deleteSpecimen(id);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">
+            {t('nav.samples')}
+          </h1>
+          <p className="text-muted-foreground">
+            View and manage shark specimen samples
+          </p>
+        </div>
+        <Button asChild>
+          <Link to="/samples/new">
+            <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+            {t('specimen.new')}
+          </Link>
+        </Button>
+      </div>
+
+      {/* Mock mode banner */}
+      {isMockMode() && (
+        <div
+          className="flex items-center gap-3 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 p-4"
+          role="alert"
+        >
+          <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400 flex-shrink-0" aria-hidden="true" />
+          <div className="text-sm">
+            <p className="font-medium text-amber-800 dark:text-amber-200">
+              Demo Mode
+            </p>
+            <p className="text-amber-700 dark:text-amber-300">
+              Running with mock data. Configure Supabase to persist data.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Error state */}
+      {error && (
+        <div
+          className="flex items-center gap-3 rounded-lg bg-destructive/10 border border-destructive/20 p-4"
+          role="alert"
+        >
+          <AlertCircle className="h-5 w-5 text-destructive flex-shrink-0" aria-hidden="true" />
+          <p className="text-sm text-destructive">{error.message}</p>
+        </div>
+      )}
+
+      {/* Loading state */}
+      {isLoading && (
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-hidden="true" />
+          <span className="sr-only">{t('table.loading')}</span>
+        </div>
+      )}
+
+      {/* Empty state */}
+      {!isLoading && specimens.length === 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('table.noData')}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground">
+              No samples have been recorded yet. Create your first sample to get
+              started.
+            </p>
+            <Button className="mt-4" asChild>
+              <Link to="/samples/new">
+                <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+                {t('specimen.new')}
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Specimens list */}
+      {!isLoading && specimens.length > 0 && (
+        <div className="grid gap-4">
+          {specimens.map((specimen) => {
+            const species = specimen.species_id ? getSpeciesById(specimen.species_id) : null;
+
+            return (
+              <Card key={specimen.id}>
+                <CardContent className="p-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <h3 className="font-semibold">
+                        {species ? toTitleCase(species.common_name) : 'Unknown Species'}
+                      </h3>
+                      {species && (
+                        <p className="text-sm text-muted-foreground">
+                          {species.genus} {species.species}
+                        </p>
+                      )}
+                      <div className="flex flex-wrap gap-2 text-xs">
+                        {specimen.sex && (
+                          <span className="bg-secondary px-2 py-1 rounded">
+                            {t(`options.sex.${specimen.sex}`)}
+                          </span>
+                        )}
+                        {specimen.maturity && (
+                          <span className="bg-secondary px-2 py-1 rounded">
+                            {t(`options.maturity.${specimen.maturity}`)}
+                          </span>
+                        )}
+                        {specimen.sample_type && (
+                          <span className="bg-secondary px-2 py-1 rounded">
+                            {t(`options.sampleType.${specimen.sample_type}`)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                      {/* Measurements */}
+                      <div className="text-sm text-muted-foreground">
+                        {specimen.standard_length > 0 && (
+                          <span>{specimen.standard_length} cm</span>
+                        )}
+                      </div>
+
+                      {/* Location */}
+                      <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                        <MapPin className="h-3 w-3" aria-hidden="true" />
+                        <span>
+                          {specimen.tag_location_lat.toFixed(2)}, {specimen.tag_location_lng.toFixed(2)}
+                        </span>
+                      </div>
+
+                      {/* Date */}
+                      <div className="text-sm text-muted-foreground">
+                        {new Date(specimen.created_at).toLocaleDateString()}
+                      </div>
+
+                      {/* Actions */}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleDelete(specimen.id)}
+                        aria-label="Delete specimen"
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

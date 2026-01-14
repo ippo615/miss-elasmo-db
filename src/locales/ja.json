@@ -1,0 +1,178 @@
+{
+  "app": {
+    "title": "サメサンプルデータベース",
+    "description": "サメ標本研究データのための共同プラットフォーム"
+  },
+  "nav": {
+    "home": "ホーム",
+    "samples": "サンプル",
+    "species": "種",
+    "about": "概要",
+    "profile": "プロフィール",
+    "signIn": "ログイン",
+    "signOut": "ログアウト",
+    "register": "登録"
+  },
+  "auth": {
+    "signIn": "ログイン",
+    "signUp": "新規登録",
+    "signOut": "ログアウト",
+    "email": "メールアドレス",
+    "password": "パスワード",
+    "confirmPassword": "パスワード確認",
+    "forgotPassword": "パスワードをお忘れですか？",
+    "resetPassword": "パスワードをリセット",
+    "noAccount": "アカウントをお持ちでないですか？",
+    "hasAccount": "既にアカウントをお持ちですか？",
+    "errors": {
+      "invalidEmail": "有効なメールアドレスを入力してください",
+      "passwordTooShort": "パスワードは8文字以上である必要があります",
+      "passwordMismatch": "パスワードが一致しません",
+      "invalidCredentials": "メールアドレスまたはパスワードが無効です",
+      "emailInUse": "このメールアドレスは既に登録されています"
+    }
+  },
+  "form": {
+    "save": "サンプルを保存",
+    "cancel": "キャンセル",
+    "delete": "削除",
+    "edit": "編集",
+    "clear": "クリア",
+    "submit": "送信",
+    "saving": "保存中...",
+    "saved": "正常に保存されました",
+    "error": "エラーが発生しました"
+  },
+  "specimen": {
+    "title": "サメ標本データ",
+    "new": "新規標本",
+    "edit": "標本を編集",
+    "fields": {
+      "species": "種",
+      "sex": "性別",
+      "maturity": "成熟度",
+      "tagType": "タグタイプ",
+      "releaseCondition": "放流状態",
+      "sampleType": "サンプルタイプ",
+      "preCaudalLength": "尾柄前長",
+      "finLength": "鰭長",
+      "tailLength": "尾長",
+      "standardLength": "標準体長",
+      "girth": "胴回り",
+      "hookTime": "フック時間",
+      "soakTime": "浸漬時間",
+      "depth": "深度",
+      "salinity": "塩分濃度",
+      "temperature": "水温",
+      "tide": "潮汐",
+      "tagLocation": "タグ位置",
+      "latitude": "緯度",
+      "longitude": "経度",
+      "extendedInfo": "追加情報"
+    },
+    "hints": {
+      "extendedInfo": "追加情報をここに入力してください。例えば、サンプルタイプが標準タイプでない場合は、ここで説明できます。"
+    },
+    "units": {
+      "cm": "cm",
+      "meters": "メートル",
+      "minutes": "分",
+      "celsius": "°C",
+      "ppt": "ppt"
+    }
+  },
+  "options": {
+    "sex": {
+      "male": "オス",
+      "female": "メス"
+    },
+    "maturity": {
+      "youngOfYear": "当歳魚",
+      "immature": "未成熟",
+      "mature": "成熟"
+    },
+    "tagType": {
+      "dart": "ダートタグ",
+      "psat": "PSAT",
+      "acoustic": "音響"
+    },
+    "releaseCondition": {
+      "excellent": "優秀",
+      "good": "良好",
+      "fair": "普通",
+      "poor": "不良",
+      "doa": "死亡"
+    },
+    "sampleType": {
+      "biopsyFinClipDorsal": "生検 / 鰭クリップ / 背鰭",
+      "biopsyFinClipPectoral": "生検 / 鰭クリップ / 胸鰭",
+      "biopsyFinClipPelvic": "生検 / 鰭クリップ / 腹鰭",
+      "biopsyGillSnipLeft": "生検 / 鰓クリップ / 左",
+      "biopsyGillSnipRight": "生検 / 鰓クリップ / 右",
+      "biopsyMuscle": "生検 / 筋肉",
+      "biopsySkin": "生検 / 皮膚",
+      "bloodSampleDorsalSinuses": "血液サンプル / 背部洞",
+      "bloodSampleTail": "血液サンプル / 尾部",
+      "swabAnal": "スワブ / 肛門",
+      "swabGills": "スワブ / 鰓",
+      "swabMouth": "スワブ / 口",
+      "other": "その他"
+    },
+    "tide": {
+      "rising": "上げ潮",
+      "falling": "下げ潮",
+      "high": "満潮",
+      "low": "干潮"
+    }
+  },
+  "location": {
+    "useCurrentLocation": "現在地を使用",
+    "locating": "位置情報を取得中...",
+    "locationError": "位置情報を取得できませんでした",
+    "dragMarker": "マーカーをドラッグして位置を設定"
+  },
+  "species": {
+    "title": "サメの種",
+    "search": "種を検索...",
+    "columns": {
+      "commonName": "一般名",
+      "order": "目",
+      "family": "科",
+      "genus": "属",
+      "species": "種"
+    }
+  },
+  "table": {
+    "noData": "データがありません",
+    "loading": "読み込み中...",
+    "search": "検索...",
+    "filters": "フィルター",
+    "clearFilters": "フィルターをクリア",
+    "rowsPerPage": "1ページあたりの行数",
+    "of": "/"
+  },
+  "profile": {
+    "title": "ユーザープロフィール",
+    "fields": {
+      "name": "名前",
+      "email": "メールアドレス",
+      "institution": "所属機関",
+      "focusArea": "研究分野"
+    }
+  },
+  "accessibility": {
+    "skipToContent": "メインコンテンツへスキップ",
+    "menuOpen": "メニューを開く",
+    "menuClose": "メニューを閉じる",
+    "languageSelector": "言語を選択",
+    "darkMode": "ダークモード切替",
+    "loading": "コンテンツを読み込み中",
+    "required": "必須項目"
+  },
+  "errors": {
+    "generic": "問題が発生しました。もう一度お試しください。",
+    "notFound": "ページが見つかりません",
+    "unauthorized": "このページを表示するにはログインが必要です",
+    "networkError": "ネットワークエラー。接続を確認してください。"
+  }
+}

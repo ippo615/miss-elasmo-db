@@ -1,0 +1,178 @@
+{
+  "app": {
+    "title": "Base de Datos de Muestras de Tiburones",
+    "description": "Una plataforma colaborativa para datos de investigación de especímenes de tiburones"
+  },
+  "nav": {
+    "home": "Inicio",
+    "samples": "Muestras",
+    "species": "Especies",
+    "about": "Acerca de",
+    "profile": "Perfil",
+    "signIn": "Iniciar Sesión",
+    "signOut": "Cerrar Sesión",
+    "register": "Registrarse"
+  },
+  "auth": {
+    "signIn": "Iniciar Sesión",
+    "signUp": "Registrarse",
+    "signOut": "Cerrar Sesión",
+    "email": "Correo Electrónico",
+    "password": "Contraseña",
+    "confirmPassword": "Confirmar Contraseña",
+    "forgotPassword": "¿Olvidó su contraseña?",
+    "resetPassword": "Restablecer Contraseña",
+    "noAccount": "¿No tiene una cuenta?",
+    "hasAccount": "¿Ya tiene una cuenta?",
+    "errors": {
+      "invalidEmail": "Por favor ingrese un correo electrónico válido",
+      "passwordTooShort": "La contraseña debe tener al menos 8 caracteres",
+      "passwordMismatch": "Las contraseñas no coinciden",
+      "invalidCredentials": "Correo electrónico o contraseña inválidos",
+      "emailInUse": "Este correo electrónico ya está registrado"
+    }
+  },
+  "form": {
+    "save": "Guardar Muestra",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "clear": "Limpiar",
+    "submit": "Enviar",
+    "saving": "Guardando...",
+    "saved": "Guardado exitosamente",
+    "error": "Ocurrió un error"
+  },
+  "specimen": {
+    "title": "Datos del Espécimen de Tiburón",
+    "new": "Nuevo Espécimen",
+    "edit": "Editar Espécimen",
+    "fields": {
+      "species": "Especie",
+      "sex": "Sexo",
+      "maturity": "Madurez",
+      "tagType": "Tipo de Etiqueta",
+      "releaseCondition": "Condición de Liberación",
+      "sampleType": "Tipo de Muestra",
+      "preCaudalLength": "Longitud Pre-caudal",
+      "finLength": "Longitud de Aleta",
+      "tailLength": "Longitud de Cola",
+      "standardLength": "Longitud Estándar",
+      "girth": "Circunferencia",
+      "hookTime": "Tiempo de Anzuelo",
+      "soakTime": "Tiempo de Remojo",
+      "depth": "Profundidad",
+      "salinity": "Salinidad",
+      "temperature": "Temperatura",
+      "tide": "Marea",
+      "tagLocation": "Ubicación de Etiqueta",
+      "latitude": "Latitud",
+      "longitude": "Longitud",
+      "extendedInfo": "Información Adicional"
+    },
+    "hints": {
+      "extendedInfo": "Coloque cualquier información adicional aquí, por ejemplo si el tipo de muestra no es uno de los tipos estándar puede describirlo aquí."
+    },
+    "units": {
+      "cm": "cm",
+      "meters": "metros",
+      "minutes": "minutos",
+      "celsius": "°C",
+      "ppt": "ppt"
+    }
+  },
+  "options": {
+    "sex": {
+      "male": "Macho",
+      "female": "Hembra"
+    },
+    "maturity": {
+      "youngOfYear": "Cría del Año",
+      "immature": "Inmaduro",
+      "mature": "Maduro"
+    },
+    "tagType": {
+      "dart": "Etiqueta Dardo",
+      "psat": "PSAT",
+      "acoustic": "Acústico"
+    },
+    "releaseCondition": {
+      "excellent": "Excelente",
+      "good": "Bueno",
+      "fair": "Regular",
+      "poor": "Pobre",
+      "doa": "Muerto al Llegar"
+    },
+    "sampleType": {
+      "biopsyFinClipDorsal": "Biopsia / Corte de Aleta / Dorsal",
+      "biopsyFinClipPectoral": "Biopsia / Corte de Aleta / Pectoral",
+      "biopsyFinClipPelvic": "Biopsia / Corte de Aleta / Pélvica",
+      "biopsyGillSnipLeft": "Biopsia / Corte de Branquia / Izquierda",
+      "biopsyGillSnipRight": "Biopsia / Corte de Branquia / Derecha",
+      "biopsyMuscle": "Biopsia / Músculo",
+      "biopsySkin": "Biopsia / Piel",
+      "bloodSampleDorsalSinuses": "Muestra de Sangre / Senos Dorsales",
+      "bloodSampleTail": "Muestra de Sangre / Cola",
+      "swabAnal": "Hisopo / Anal",
+      "swabGills": "Hisopo / Branquias",
+      "swabMouth": "Hisopo / Boca",
+      "other": "Otro"
+    },
+    "tide": {
+      "rising": "Subiendo",
+      "falling": "Bajando",
+      "high": "Alta",
+      "low": "Baja"
+    }
+  },
+  "location": {
+    "useCurrentLocation": "Usar Ubicación Actual",
+    "locating": "Obteniendo su ubicación...",
+    "locationError": "No se pudo obtener su ubicación",
+    "dragMarker": "Arrastre el marcador para establecer la ubicación"
+  },
+  "species": {
+    "title": "Especies de Tiburones",
+    "search": "Buscar especies...",
+    "columns": {
+      "commonName": "Nombre Común",
+      "order": "Orden",
+      "family": "Familia",
+      "genus": "Género",
+      "species": "Especie"
+    }
+  },
+  "table": {
+    "noData": "No hay datos disponibles",
+    "loading": "Cargando...",
+    "search": "Buscar...",
+    "filters": "Filtros",
+    "clearFilters": "Limpiar Filtros",
+    "rowsPerPage": "Filas por página",
+    "of": "de"
+  },
+  "profile": {
+    "title": "Perfil de Usuario",
+    "fields": {
+      "name": "Nombre",
+      "email": "Correo Electrónico",
+      "institution": "Institución",
+      "focusArea": "Área de Enfoque"
+    }
+  },
+  "accessibility": {
+    "skipToContent": "Saltar al contenido principal",
+    "menuOpen": "Abrir menú",
+    "menuClose": "Cerrar menú",
+    "languageSelector": "Seleccionar idioma",
+    "darkMode": "Cambiar modo oscuro",
+    "loading": "Cargando contenido",
+    "required": "Campo requerido"
+  },
+  "errors": {
+    "generic": "Algo salió mal. Por favor intente de nuevo.",
+    "notFound": "Página no encontrada",
+    "unauthorized": "Debe iniciar sesión para ver esta página",
+    "networkError": "Error de red. Por favor verifique su conexión."
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "app": {
+    "title": "Shark Sample Database",
+    "description": "A collaborative platform for shark specimen research data"
+  },
+  "nav": {
+    "home": "Home",
+    "samples": "Samples",
+    "species": "Species",
+    "about": "About",
+    "profile": "Profile",
+    "signIn": "Sign In",
+    "signOut": "Sign Out",
+    "register": "Register"
+  },
+  "auth": {
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "signOut": "Sign Out",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "forgotPassword": "Forgot Password?",
+    "resetPassword": "Reset Password",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "errors": {
+      "invalidEmail": "Please enter a valid email address",
+      "passwordTooShort": "Password must be at least 8 characters",
+      "passwordMismatch": "Passwords do not match",
+      "invalidCredentials": "Invalid email or password",
+      "emailInUse": "This email is already registered"
+    }
+  },
+  "form": {
+    "save": "Save Sample",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "clear": "Clear",
+    "submit": "Submit",
+    "saving": "Saving...",
+    "saved": "Saved successfully",
+    "error": "An error occurred"
+  },
+  "specimen": {
+    "title": "Shark Specimen Data",
+    "new": "New Specimen",
+    "edit": "Edit Specimen",
+    "fields": {
+      "species": "Species",
+      "sex": "Sex",
+      "maturity": "Maturity",
+      "tagType": "Tag Type",
+      "releaseCondition": "Release Condition",
+      "sampleType": "Sample Type",
+      "preCaudalLength": "Pre-caudal Length",
+      "finLength": "Fin Length",
+      "tailLength": "Tail Length",
+      "standardLength": "Standard Length",
+      "girth": "Girth",
+      "hookTime": "Hook Time",
+      "soakTime": "Soak Time",
+      "depth": "Depth",
+      "salinity": "Salinity",
+      "temperature": "Temperature",
+      "tide": "Tide",
+      "tagLocation": "Tag Location",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "extendedInfo": "Extended Info"
+    },
+    "hints": {
+      "extendedInfo": "Place any additional information you want here, for example if the sample type is not one of the standard types you can describe it here."
+    },
+    "units": {
+      "cm": "cm",
+      "meters": "meters",
+      "minutes": "minutes",
+      "celsius": "°C",
+      "ppt": "ppt"
+    }
+  },
+  "options": {
+    "sex": {
+      "male": "Male",
+      "female": "Female"
+    },
+    "maturity": {
+      "youngOfYear": "Young Of Year",
+      "immature": "Immature",
+      "mature": "Mature"
+    },
+    "tagType": {
+      "dart": "Dart Tag",
+      "psat": "PSAT",
+      "acoustic": "Acoustic"
+    },
+    "releaseCondition": {
+      "excellent": "Excellent",
+      "good": "Good",
+      "fair": "Fair",
+      "poor": "Poor",
+      "doa": "DOA"
+    },
+    "sampleType": {
+      "biopsyFinClipDorsal": "Biopsy / Fin Clip / Dorsal",
+      "biopsyFinClipPectoral": "Biopsy / Fin Clip / Pectoral",
+      "biopsyFinClipPelvic": "Biopsy / Fin Clip / Pelvic",
+      "biopsyGillSnipLeft": "Biopsy / Gill Snip / Left",
+      "biopsyGillSnipRight": "Biopsy / Gill Snip / Right",
+      "biopsyMuscle": "Biopsy / Muscle",
+      "biopsySkin": "Biopsy / Skin",
+      "bloodSampleDorsalSinuses": "Blood Sample / Dorsal Sinuses",
+      "bloodSampleTail": "Blood Sample / Tail",
+      "swabAnal": "Swab / Anal",
+      "swabGills": "Swab / Gills",
+      "swabMouth": "Swab / Mouth",
+      "other": "Other"
+    },
+    "tide": {
+      "rising": "Rising",
+      "falling": "Falling",
+      "high": "High",
+      "low": "Low"
+    }
+  },
+  "location": {
+    "useCurrentLocation": "Use Current Location",
+    "locating": "Getting your location...",
+    "locationError": "Could not get your location",
+    "dragMarker": "Drag the marker to set location"
+  },
+  "species": {
+    "title": "Shark Species",
+    "search": "Search species...",
+    "columns": {
+      "commonName": "Common Name",
+      "order": "Order",
+      "family": "Family",
+      "genus": "Genus",
+      "species": "Species"
+    }
+  },
+  "table": {
+    "noData": "No data available",
+    "loading": "Loading...",
+    "search": "Search...",
+    "filters": "Filters",
+    "clearFilters": "Clear Filters",
+    "rowsPerPage": "Rows per page",
+    "of": "of"
+  },
+  "profile": {
+    "title": "User Profile",
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "institution": "Institution",
+      "focusArea": "Focus Area"
+    }
+  },
+  "accessibility": {
+    "skipToContent": "Skip to main content",
+    "menuOpen": "Open menu",
+    "menuClose": "Close menu",
+    "languageSelector": "Select language",
+    "darkMode": "Toggle dark mode",
+    "loading": "Loading content",
+    "required": "Required field"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "notFound": "Page not found",
+    "unauthorized": "You must be signed in to view this page",
+    "networkError": "Network error. Please check your connection."
+  }
+}
