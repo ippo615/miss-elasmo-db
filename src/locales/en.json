@@ -177,7 +177,7 @@
   },
   "search": {
     "title": "Search & Filter",
-    "matchCount": "{{count}} of {{total}} specimens",
+    "matchCount": "Showing {{count}} of {{total}} specimens",
     "noMatches": "No matches found",
     "noMatchesDescription": "No specimens match the current filters. Try adjusting your search criteria.",
     "clearAll": "Clear All",

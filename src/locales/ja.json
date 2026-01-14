@@ -177,7 +177,7 @@
   },
   "search": {
     "title": "検索とフィルター",
-    "matchCount": "{{total}}件中{{count}}件",
+    "matchCount": "{{total}}件中{{count}}件を表示",
     "noMatches": "一致するものが見つかりません",
     "noMatchesDescription": "現在のフィルターに一致する標本がありません。検索条件を調整してみてください。",
     "clearAll": "すべてクリア",

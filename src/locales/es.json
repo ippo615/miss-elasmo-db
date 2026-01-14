@@ -177,7 +177,7 @@
   },
   "search": {
     "title": "Buscar y Filtrar",
-    "matchCount": "{{count}} de {{total}} especímenes",
+    "matchCount": "Mostrando {{count}} de {{total}} especímenes",
     "noMatches": "No se encontraron coincidencias",
     "noMatchesDescription": "Ningún espécimen coincide con los filtros actuales. Intente ajustar sus criterios de búsqueda.",
     "clearAll": "Limpiar Todo",
