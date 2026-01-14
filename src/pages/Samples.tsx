@@ -1,6 +1,6 @@
 /**
  * Samples List Page
- * Displays all shark specimen samples with filtering and actions
+ * Displays all shark specimen samples with search, filtering, and actions
  */
 
 import { useTranslation } from 'react-i18next';
@@ -8,14 +8,32 @@ import { Link } from 'react-router-dom';
 import { Plus, Loader2, AlertCircle, Trash2, MapPin } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
-import { useSpecimens } from '../hooks/useSpecimens';
+import { SearchPanel } from '../components/search/SearchPanel';
+import { useSpecimenSearch } from '../hooks/useSpecimenSearch';
 import { useSpecies } from '../hooks/useSpecies';
 import { isMockMode } from '../lib/mock-data';
 import { toTitleCase } from '../lib/utils';
 
 export function SamplesPage() {
   const { t } = useTranslation();
-  const { specimens, isLoading, error, deleteSpecimen } = useSpecimens();
+  const {
+    filteredSpecimens,
+    totalCount,
+    matchCount,
+    isLoading,
+    error,
+    criteria,
+    hasFilters,
+    activeFilterCount,
+    updateEnumFilter,
+    updateEnumMode,
+    updateRangeFilter,
+    updateRangeMode,
+    updateTextFilter,
+    updateTextMode,
+    clearFilters,
+    deleteSpecimen,
+  } = useSpecimenSearch();
   const { getSpeciesById } = useSpecies();
 
   const handleDelete = async (id: string) => {
@@ -62,6 +80,22 @@ export function SamplesPage() {
         </div>
       )}
 
+      {/* Search Panel */}
+      <SearchPanel
+        criteria={criteria}
+        totalCount={totalCount}
+        matchCount={matchCount}
+        hasFilters={hasFilters}
+        activeFilterCount={activeFilterCount}
+        onUpdateEnumFilter={updateEnumFilter}
+        onUpdateEnumMode={updateEnumMode}
+        onUpdateRangeFilter={updateRangeFilter}
+        onUpdateRangeMode={updateRangeMode}
+        onUpdateTextFilter={updateTextFilter}
+        onUpdateTextMode={updateTextMode}
+        onClearFilters={clearFilters}
+      />
+
       {/* Error state */}
       {error && (
         <div
@@ -81,8 +115,8 @@ export function SamplesPage() {
         </div>
       )}
 
-      {/* Empty state */}
-      {!isLoading && specimens.length === 0 && (
+      {/* Empty state - no specimens at all */}
+      {!isLoading && totalCount === 0 && (
         <Card>
           <CardHeader>
             <CardTitle>{t('table.noData')}</CardTitle>
@@ -102,10 +136,27 @@ export function SamplesPage() {
         </Card>
       )}
 
+      {/* No matches state - specimens exist but filters exclude all */}
+      {!isLoading && totalCount > 0 && matchCount === 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('search.noMatches')}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground">
+              {t('search.noMatchesDescription')}
+            </p>
+            <Button className="mt-4" variant="outline" onClick={clearFilters}>
+              {t('search.clearAll')}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Specimens list */}
-      {!isLoading && specimens.length > 0 && (
+      {!isLoading && filteredSpecimens.length > 0 && (
         <div className="grid gap-4">
-          {specimens.map((specimen) => {
+          {filteredSpecimens.map((specimen) => {
             const species = specimen.species_id ? getSpeciesById(specimen.species_id) : null;
 
             return (

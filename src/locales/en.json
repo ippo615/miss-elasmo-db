@@ -174,5 +174,34 @@
     "notFound": "Page not found",
     "unauthorized": "You must be signed in to view this page",
     "networkError": "Network error. Please check your connection."
+  },
+  "search": {
+    "title": "Search & Filter",
+    "matchCount": "{{count}} of {{total}} specimens",
+    "noMatches": "No matches found",
+    "noMatchesDescription": "No specimens match the current filters. Try adjusting your search criteria.",
+    "clearAll": "Clear All",
+    "include": "Include",
+    "exclude": "Exclude",
+    "selectAll": "Select All",
+    "clearSelection": "Clear",
+    "selected": "{{count}} selected",
+    "selectOptions": "Select options...",
+    "range": {
+      "min": "Min",
+      "max": "Max"
+    },
+    "sections": {
+      "biological": "Biological Data",
+      "measurements": "Physical Measurements",
+      "tagging": "Tagging Information",
+      "samples": "Sample Collection",
+      "capture": "Capture Information",
+      "environmental": "Environmental Conditions",
+      "text": "Text Search"
+    },
+    "placeholders": {
+      "searchExtendedInfo": "Search notes and extended info..."
+    }
   }
 }

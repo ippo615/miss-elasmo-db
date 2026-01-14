@@ -174,5 +174,34 @@
     "notFound": "Página no encontrada",
     "unauthorized": "Debe iniciar sesión para ver esta página",
     "networkError": "Error de red. Por favor verifique su conexión."
+  },
+  "search": {
+    "title": "Buscar y Filtrar",
+    "matchCount": "{{count}} de {{total}} especímenes",
+    "noMatches": "No se encontraron coincidencias",
+    "noMatchesDescription": "Ningún espécimen coincide con los filtros actuales. Intente ajustar sus criterios de búsqueda.",
+    "clearAll": "Limpiar Todo",
+    "include": "Incluir",
+    "exclude": "Excluir",
+    "selectAll": "Seleccionar Todo",
+    "clearSelection": "Limpiar",
+    "selected": "{{count}} seleccionados",
+    "selectOptions": "Seleccionar opciones...",
+    "range": {
+      "min": "Mín",
+      "max": "Máx"
+    },
+    "sections": {
+      "biological": "Datos Biológicos",
+      "measurements": "Medidas Físicas",
+      "tagging": "Información de Etiquetado",
+      "samples": "Recolección de Muestras",
+      "capture": "Información de Captura",
+      "environmental": "Condiciones Ambientales",
+      "text": "Búsqueda de Texto"
+    },
+    "placeholders": {
+      "searchExtendedInfo": "Buscar en notas e información adicional..."
+    }
   }
 }

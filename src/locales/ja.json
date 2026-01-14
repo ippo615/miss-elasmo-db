@@ -174,5 +174,34 @@
     "notFound": "ページが見つかりません",
     "unauthorized": "このページを表示するにはログインが必要です",
     "networkError": "ネットワークエラー。接続を確認してください。"
+  },
+  "search": {
+    "title": "検索とフィルター",
+    "matchCount": "{{total}}件中{{count}}件",
+    "noMatches": "一致するものが見つかりません",
+    "noMatchesDescription": "現在のフィルターに一致する標本がありません。検索条件を調整してみてください。",
+    "clearAll": "すべてクリア",
+    "include": "含む",
+    "exclude": "除外",
+    "selectAll": "すべて選択",
+    "clearSelection": "クリア",
+    "selected": "{{count}}件選択",
+    "selectOptions": "オプションを選択...",
+    "range": {
+      "min": "最小",
+      "max": "最大"
+    },
+    "sections": {
+      "biological": "生物学的データ",
+      "measurements": "身体測定",
+      "tagging": "タグ情報",
+      "samples": "サンプル収集",
+      "capture": "捕獲情報",
+      "environmental": "環境条件",
+      "text": "テキスト検索"
+    },
+    "placeholders": {
+      "searchExtendedInfo": "メモと追加情報を検索..."
+    }
   }
 }
