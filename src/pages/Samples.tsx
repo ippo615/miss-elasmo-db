@@ -65,7 +65,7 @@ export function SamplesPage() {
       {/* Mock mode banner */}
       {isMockMode() && (
         <div
-          className="flex items-center gap-3 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 p-4"
+          className="flex items-center gap-3 rounded-lg bg-amber-50/50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 p-4"
           role="alert"
         >
           <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400 flex-shrink-0" aria-hidden="true" />

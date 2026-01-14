@@ -25,7 +25,7 @@ export function FilterToggle({ mode, onChange, className }: FilterToggleProps) {
         className={cn(
           'flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-l-md border transition-colors',
           mode === 'include'
-            ? 'bg-green-100 dark:bg-green-900/30 border-green-300 dark:border-green-700 text-green-700 dark:text-green-300'
+            ? 'bg-green-50 dark:bg-green-800 border-green-300 dark:border-green-500 text-green-800 dark:text-green-50'
             : 'bg-background border-input text-muted-foreground hover:bg-accent'
         )}
         aria-pressed={mode === 'include'}
@@ -39,7 +39,7 @@ export function FilterToggle({ mode, onChange, className }: FilterToggleProps) {
         className={cn(
           'flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-r-md border-t border-r border-b transition-colors',
           mode === 'exclude'
-            ? 'bg-red-100 dark:bg-red-900/30 border-red-300 dark:border-red-700 text-red-700 dark:text-red-300'
+            ? 'bg-red-50 dark:bg-red-800 border-red-300 dark:border-red-500 text-red-800 dark:text-red-50'
             : 'bg-background border-input text-muted-foreground hover:bg-accent'
         )}
         aria-pressed={mode === 'exclude'}

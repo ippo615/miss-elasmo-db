@@ -3,6 +3,9 @@
 /* Import Leaflet CSS */
 @import 'leaflet/dist/leaflet.css';
 
+/* Enable class-based dark mode */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Custom theme configuration for Tailwind v4 */
 @theme {
   /* Ocean-themed color palette */

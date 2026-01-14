@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Menu, X, Globe } from 'lucide-react';
+import { Menu, X, Globe, Sun, Moon, Monitor } from 'lucide-react';
 import { Button } from '../ui/Button';
+import { useTheme } from '../../hooks/useTheme';
 import {
   Select,
   SelectContent,
@@ -22,6 +23,9 @@ export function Header() {
   const { t, i18n } = useTranslation();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { theme, cycleTheme } = useTheme();
+
+  const ThemeIcon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor;
 
   const navItems: NavItem[] = [
     { label: t('nav.home'), href: '/' },
@@ -81,6 +85,17 @@ export function Header() {
 
         {/* Right side controls */}
         <div className="flex items-center space-x-4">
+          {/* Theme Toggle */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={cycleTheme}
+            aria-label={t('accessibility.darkMode')}
+            title={theme === 'light' ? 'Light mode' : theme === 'dark' ? 'Dark mode' : 'System'}
+          >
+            <ThemeIcon className="h-5 w-5" aria-hidden="true" />
+          </Button>
+
           {/* Language Selector */}
           <div className="hidden sm:block">
             <Select
@@ -156,6 +171,16 @@ export function Header() {
                 {item.label}
               </Link>
             ))}
+
+            {/* Mobile Theme Toggle */}
+            <button
+              onClick={cycleTheme}
+              className="flex w-full items-center rounded-md px-3 py-2 text-base font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+              aria-label={t('accessibility.darkMode')}
+            >
+              <ThemeIcon className="mr-2 h-4 w-4" aria-hidden="true" />
+              {theme === 'light' ? 'Light' : theme === 'dark' ? 'Dark' : 'System'}
+            </button>
 
             {/* Mobile Language Selector */}
             <div className="px-3 py-2">
