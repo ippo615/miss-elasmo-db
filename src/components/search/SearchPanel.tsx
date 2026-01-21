@@ -26,6 +26,7 @@ import type {
   ReleaseCondition,
   SampleType,
   Tide,
+  Species,
 } from '../../types/database';
 
 interface SearchPanelProps {
@@ -34,6 +35,7 @@ interface SearchPanelProps {
   matchCount: number;
   hasFilters: boolean;
   activeFilterCount: number;
+  species: Species[];
   onUpdateEnumFilter: <K extends keyof SpecimenSearchCriteria>(
     key: K,
     values: string[]
@@ -53,6 +55,8 @@ interface SearchPanelProps {
   ) => void;
   onUpdateTextFilter: (query: string) => void;
   onUpdateTextMode: (mode: FilterMode) => void;
+  onUpdateSpeciesFilter: (speciesIds: number[]) => void;
+  onUpdateSpeciesMode: (mode: FilterMode) => void;
   onClearFilters: () => void;
 }
 
@@ -62,12 +66,15 @@ export function SearchPanel({
   matchCount,
   hasFilters,
   activeFilterCount,
+  species,
   onUpdateEnumFilter,
   onUpdateEnumMode,
   onUpdateRangeFilter,
   onUpdateRangeMode,
   onUpdateTextFilter,
   onUpdateTextMode,
+  onUpdateSpeciesFilter,
+  onUpdateSpeciesMode,
   onClearFilters,
 }: SearchPanelProps) {
   const { t } = useTranslation();
@@ -121,6 +128,22 @@ export function SearchPanel({
     { value: 'high' as Tide, label: t('options.tide.high') },
     { value: 'low' as Tide, label: t('options.tide.low') },
   ];
+
+  // Build species options from the species prop
+  const speciesOptions = species.map((s) => ({
+    value: s.id.toString(),
+    label: `${s.common_name} (${s.genus} ${s.species})`,
+  }));
+
+  // Convert species IDs to strings for MultiSelect
+  const selectedSpeciesStrings = criteria.speciesIds.values.map((id) =>
+    id.toString()
+  );
+
+  // Handle species selection changes (convert strings back to numbers)
+  const handleSpeciesChange = (values: string[]) => {
+    onUpdateSpeciesFilter(values.map((v) => parseInt(v, 10)));
+  };
 
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
@@ -190,6 +213,26 @@ export function SearchPanel({
                 onChange={(e) => onUpdateTextFilter(e.target.value)}
                 icon={<Search className="h-4 w-4" aria-hidden="true" />}
               />
+            </div>
+
+            {/* Species Filter */}
+            <div className="space-y-2">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex-1">
+                  <MultiSelect
+                    label={t('search.sections.species')}
+                    options={speciesOptions}
+                    selected={selectedSpeciesStrings}
+                    onChange={handleSpeciesChange}
+                    placeholder={t('search.placeholders.selectSpecies')}
+                  />
+                </div>
+                <FilterToggle
+                  mode={criteria.speciesIds.mode}
+                  onChange={onUpdateSpeciesMode}
+                  className="mt-7"
+                />
+              </div>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">

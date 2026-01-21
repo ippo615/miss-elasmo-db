@@ -5,15 +5,34 @@
 
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { Search, Loader2 } from 'lucide-react';
 import { Input } from '../components/ui/Input';
 import { useSpecies } from '../hooks/useSpecies';
+import { useSpecimens } from '../hooks/useSpecimens';
 import { toTitleCase } from '../lib/utils';
 
 export function SpeciesPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { species, isLoading } = useSpecies();
+  const { specimens } = useSpecimens();
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Calculate sample counts per species
+  const sampleCountsBySpecies = useMemo(() => {
+    const counts: Record<number, number> = {};
+    for (const specimen of specimens) {
+      if (specimen.species_id) {
+        counts[specimen.species_id] = (counts[specimen.species_id] || 0) + 1;
+      }
+    }
+    return counts;
+  }, [specimens]);
+
+  const handleSpeciesClick = (speciesId: number) => {
+    navigate(`/samples?species=${speciesId}`);
+  };
 
   const filteredSpecies = useMemo(() => {
     if (!searchQuery.trim()) return species;
@@ -95,22 +114,33 @@ export function SpeciesPage() {
                 </span>
               </h2>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {groupedSpecies[order].map((s) => (
-                  <div
-                    key={s.id}
-                    className="p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors"
-                  >
-                    <div className="font-medium">
-                      {toTitleCase(s.common_name)}
-                    </div>
-                    <div className="text-sm text-muted-foreground italic">
-                      {toTitleCase(s.species)}
-                    </div>
-                    <div className="text-xs text-muted-foreground mt-1">
-                      {toTitleCase(s.family)}
-                    </div>
-                  </div>
-                ))}
+                {groupedSpecies[order].map((s) => {
+                  const sampleCount = sampleCountsBySpecies[s.id] || 0;
+                  return (
+                    <button
+                      key={s.id}
+                      onClick={() => handleSpeciesClick(s.id)}
+                      className="p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors text-left cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="font-medium">
+                          {toTitleCase(s.common_name)}
+                        </div>
+                        {sampleCount > 0 && (
+                          <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">
+                            {sampleCount} {sampleCount === 1 ? 'sample' : 'samples'}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-sm text-muted-foreground italic">
+                        {toTitleCase(s.species)}
+                      </div>
+                      <div className="text-xs text-muted-foreground mt-1">
+                        {toTitleCase(s.family)}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </section>
           ))}

@@ -198,10 +198,12 @@
       "samples": "Recolección de Muestras",
       "capture": "Información de Captura",
       "environmental": "Condiciones Ambientales",
-      "text": "Búsqueda de Texto"
+      "text": "Búsqueda de Texto",
+      "species": "Especies"
     },
     "placeholders": {
-      "searchExtendedInfo": "Buscar en notas e información adicional..."
+      "searchExtendedInfo": "Buscar en notas e información adicional...",
+      "selectSpecies": "Seleccionar especies..."
     }
   }
 }

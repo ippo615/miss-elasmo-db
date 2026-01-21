@@ -198,10 +198,12 @@
       "samples": "サンプル収集",
       "capture": "捕獲情報",
       "environmental": "環境条件",
-      "text": "テキスト検索"
+      "text": "テキスト検索",
+      "species": "種"
     },
     "placeholders": {
-      "searchExtendedInfo": "メモと追加情報を検索..."
+      "searchExtendedInfo": "メモと追加情報を検索...",
+      "selectSpecies": "種を選択..."
     }
   }
 }

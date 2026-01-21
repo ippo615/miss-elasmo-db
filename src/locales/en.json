@@ -198,10 +198,12 @@
       "samples": "Sample Collection",
       "capture": "Capture Information",
       "environmental": "Environmental Conditions",
-      "text": "Text Search"
+      "text": "Text Search",
+      "species": "Species"
     },
     "placeholders": {
-      "searchExtendedInfo": "Search notes and extended info..."
+      "searchExtendedInfo": "Search notes and extended info...",
+      "selectSpecies": "Select species..."
     }
   }
 }

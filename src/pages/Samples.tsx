@@ -3,8 +3,9 @@
  * Displays all shark specimen samples with search, filtering, and actions
  */
 
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Plus, Loader2, AlertCircle, Trash2, MapPin } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
@@ -16,6 +17,7 @@ import { toTitleCase } from '../lib/utils';
 
 export function SamplesPage() {
   const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const {
     filteredSpecimens,
     totalCount,
@@ -31,10 +33,25 @@ export function SamplesPage() {
     updateRangeMode,
     updateTextFilter,
     updateTextMode,
+    updateSpeciesFilter,
+    updateSpeciesMode,
     clearFilters,
     deleteSpecimen,
   } = useSpecimenSearch();
-  const { getSpeciesById } = useSpecies();
+  const { species, getSpeciesById } = useSpecies();
+
+  // Apply species filter from URL parameter
+  useEffect(() => {
+    const speciesParam = searchParams.get('species');
+    if (speciesParam) {
+      const speciesId = parseInt(speciesParam, 10);
+      if (!isNaN(speciesId)) {
+        updateSpeciesFilter([speciesId]);
+        // Clear the URL param after applying to keep URL clean
+        setSearchParams({}, { replace: true });
+      }
+    }
+  }, []);
 
   const handleDelete = async (id: string) => {
     if (window.confirm('Are you sure you want to delete this specimen?')) {
@@ -87,12 +104,15 @@ export function SamplesPage() {
         matchCount={matchCount}
         hasFilters={hasFilters}
         activeFilterCount={activeFilterCount}
+        species={species}
         onUpdateEnumFilter={updateEnumFilter}
         onUpdateEnumMode={updateEnumMode}
         onUpdateRangeFilter={updateRangeFilter}
         onUpdateRangeMode={updateRangeMode}
         onUpdateTextFilter={updateTextFilter}
         onUpdateTextMode={updateTextMode}
+        onUpdateSpeciesFilter={updateSpeciesFilter}
+        onUpdateSpeciesMode={updateSpeciesMode}
         onClearFilters={clearFilters}
       />
 
