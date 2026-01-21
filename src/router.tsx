@@ -7,6 +7,8 @@ import {
   SpeciesPage,
   AboutPage,
   LoginPage,
+  ProfilePage,
+  ProfileEditorPage,
 } from './pages';
 
 export const router = createBrowserRouter([
@@ -42,6 +44,18 @@ export const router = createBrowserRouter([
         path: 'register',
         // TODO: Create RegisterPage
         element: <LoginPage />,
+      },
+      {
+        path: 'profile',
+        element: <ProfilePage />,
+      },
+      {
+        path: 'profile/edit',
+        element: <ProfileEditorPage />,
+      },
+      {
+        path: 'profile/:userId',
+        element: <ProfilePage />,
       },
     ],
   },

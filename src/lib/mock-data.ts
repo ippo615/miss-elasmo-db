@@ -3,7 +3,8 @@
  */
 
 import speciesData from '../data/species.json';
-import type { Species, SharkSpecimen } from '../types/database';
+import type { Species, SharkSpecimen, ScientistProfile } from '../types/database';
+import { defaultProfileVisibility as defaultVisibility } from '../types/database';
 
 // Use the real species data from the JSON file
 export const mockSpecies: Species[] = speciesData as Species[];
@@ -73,4 +74,38 @@ export function isMockMode(): boolean {
   return !supabaseUrl || !supabaseKey ||
          supabaseUrl === 'https://placeholder.supabase.co' ||
          supabaseKey === 'placeholder-key';
+}
+
+// Mock scientist profile
+export const mockScientistProfile: ScientistProfile = {
+  id: 'mock-user-1',
+  created_at: new Date().toISOString(),
+  updated_at: new Date().toISOString(),
+  email: 'demo@example.com',
+  name: 'Dr. Jane Smith',
+  institution: 'Marine Research Institute',
+  focus_area: 'Shark Conservation & Migration Patterns',
+  avatar_url: null,
+  bio: 'Marine biologist with over 15 years of experience studying shark populations in the Gulf of Mexico. My research focuses on understanding migration patterns and developing conservation strategies for endangered species.',
+  phone: '+1 (555) 123-4567',
+  address: '123 Ocean Drive, Key West, FL 33040',
+  visibility: { ...defaultVisibility },
+};
+
+// In-memory store for mock profile
+let mockProfileStore: ScientistProfile = { ...mockScientistProfile };
+
+// Get the mock profile
+export function getMockProfile(): ScientistProfile {
+  return { ...mockProfileStore };
+}
+
+// Update the mock profile
+export function updateMockProfile(updates: Partial<ScientistProfile>): ScientistProfile {
+  mockProfileStore = {
+    ...mockProfileStore,
+    ...updates,
+    updated_at: new Date().toISOString(),
+  };
+  return { ...mockProfileStore };
 }

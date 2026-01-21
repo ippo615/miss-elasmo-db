@@ -197,3 +197,53 @@ export const defaultFormValues: SharkSpecimenFormData = {
   },
   extendedInfo: '',
 };
+
+// Profile visibility settings - determines which fields are public
+export interface ProfileVisibility {
+  name: boolean;
+  bio: boolean;
+  phone: boolean;
+  email: boolean;
+  address: boolean;
+  institution: boolean;
+  focusArea: boolean;
+}
+
+// Default visibility - contact info private by default
+export const defaultProfileVisibility: ProfileVisibility = {
+  name: true,
+  bio: true,
+  phone: false,
+  email: false,
+  address: false,
+  institution: true,
+  focusArea: true,
+};
+
+// Scientist profile extends UserProfile with additional fields
+export interface ScientistProfile {
+  id: string;
+  created_at: string;
+  updated_at: string;
+  email: string;
+  name: string | null;
+  institution: string | null;
+  focus_area: string | null;
+  avatar_url: string | null;
+  bio: string | null;
+  phone: string | null;
+  address: string | null;
+  visibility: ProfileVisibility;
+}
+
+// Form data type for profile editing
+export interface ScientistProfileFormData {
+  name: string;
+  email: string;
+  bio: string;
+  phone: string;
+  address: string;
+  institution: string;
+  focusArea: string;
+  visibility: ProfileVisibility;
+}

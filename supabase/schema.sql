@@ -1,10 +1,24 @@
 -- Shark Sample Database Schema
 -- Run this in your Supabase SQL Editor to set up the database
+--
+-- DATA MODEL:
+-- ============
+-- 1. species - Reference table of shark species (taxonomy)
+-- 2. user_profiles - Scientist profiles (extends Supabase auth.users)
+-- 3. shark_specimens - Sample data collected by researchers
+--
+-- RELATIONSHIPS:
+-- - auth.users → user_profiles: 1:1 (auto-created on signup)
+-- - user_profiles → shark_specimens: 1:N (scientist owns many samples)
+-- - species → shark_specimens: 1:N (species referenced by many samples)
 
 -- Enable necessary extensions
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
--- Create enum types
+-- ============================================
+-- ENUM TYPES
+-- ============================================
+
 CREATE TYPE sex AS ENUM ('male', 'female');
 CREATE TYPE maturity AS ENUM ('youngOfYear', 'immature', 'mature');
 CREATE TYPE tag_type AS ENUM ('dart', 'psat', 'acoustic');
@@ -26,7 +40,11 @@ CREATE TYPE sample_type AS ENUM (
 );
 CREATE TYPE tide AS ENUM ('rising', 'falling', 'high', 'low');
 
--- Species table
+-- ============================================
+-- TABLES
+-- ============================================
+
+-- Species table (reference data)
 CREATE TABLE species (
   id SERIAL PRIMARY KEY,
   common_name TEXT NOT NULL,
@@ -34,6 +52,8 @@ CREATE TABLE species (
   family TEXT NOT NULL,
   genus TEXT NOT NULL,
   species TEXT NOT NULL,
+  discovery_year TEXT,
+  discoverer TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW(),
 
   -- Create unique constraint on taxonomy
@@ -44,14 +64,35 @@ CREATE TABLE species (
 CREATE INDEX idx_species_common_name ON species(common_name);
 CREATE INDEX idx_species_taxonomy ON species("order", family, genus, species);
 
--- User profiles table (extends Supabase auth.users)
+-- User/Scientist profiles table (extends Supabase auth.users)
 CREATE TABLE user_profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   email TEXT NOT NULL,
+
+  -- Basic info
   name TEXT,
   institution TEXT,
   focus_area TEXT,
   avatar_url TEXT,
+
+  -- Extended profile fields (for scientist profiles)
+  bio TEXT,                    -- Research statement/biography
+  phone TEXT,                  -- Contact phone number
+  address TEXT,                -- Physical address
+
+  -- Privacy settings (which fields are publicly visible)
+  -- Default: name, bio, institution, focus_area = public; contact info = private
+  visibility JSONB DEFAULT '{
+    "name": true,
+    "bio": true,
+    "phone": false,
+    "email": false,
+    "address": false,
+    "institution": true,
+    "focusArea": true
+  }'::jsonb,
+
+  -- Timestamps
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -70,7 +111,7 @@ CREATE TRIGGER update_user_profiles_updated_at
   FOR EACH ROW
   EXECUTE FUNCTION update_updated_at_column();
 
--- Shark specimens table
+-- Shark specimens/samples table
 CREATE TABLE shark_specimens (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -126,7 +167,9 @@ CREATE INDEX idx_shark_specimens_species_id ON shark_specimens(species_id);
 CREATE INDEX idx_shark_specimens_created_at ON shark_specimens(created_at DESC);
 CREATE INDEX idx_shark_specimens_location ON shark_specimens(tag_location_lat, tag_location_lng);
 
--- Row Level Security (RLS) Policies
+-- ============================================
+-- ROW LEVEL SECURITY (RLS) POLICIES
+-- ============================================
 
 -- Enable RLS on all tables
 ALTER TABLE species ENABLE ROW LEVEL SECURITY;
@@ -172,6 +215,10 @@ CREATE POLICY "Users can delete their own specimens"
   ON shark_specimens FOR DELETE
   USING (auth.uid() = user_id);
 
+-- ============================================
+-- TRIGGERS & FUNCTIONS
+-- ============================================
+
 -- Function to automatically create user profile on signup
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER AS $$
@@ -187,6 +234,39 @@ CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW
   EXECUTE FUNCTION public.handle_new_user();
+
+-- ============================================
+-- VIEWS (for convenience)
+-- ============================================
+
+-- View to get specimens with species info and owner profile
+CREATE OR REPLACE VIEW specimens_with_details AS
+SELECT
+  s.*,
+  sp.common_name AS species_common_name,
+  sp."order" AS species_order,
+  sp.family AS species_family,
+  sp.genus AS species_genus,
+  sp.species AS species_name,
+  up.name AS owner_name,
+  up.institution AS owner_institution,
+  up.visibility AS owner_visibility
+FROM shark_specimens s
+LEFT JOIN species sp ON s.species_id = sp.id
+LEFT JOIN user_profiles up ON s.user_id = up.id;
+
+-- View to get profile with sample count
+CREATE OR REPLACE VIEW profiles_with_sample_count AS
+SELECT
+  up.*,
+  COUNT(ss.id) AS sample_count
+FROM user_profiles up
+LEFT JOIN shark_specimens ss ON up.id = ss.user_id
+GROUP BY up.id;
+
+-- ============================================
+-- SAMPLE DATA
+-- ============================================
 
 -- Sample species data (common sharks)
 INSERT INTO species (common_name, "order", family, genus, species) VALUES
@@ -206,6 +286,12 @@ INSERT INTO species (common_name, "order", family, genus, species) VALUES
   ('Silky Shark', 'Carcharhiniformes', 'Carcharhinidae', 'Carcharhinus', 'falciformis'),
   ('Sandbar Shark', 'Carcharhiniformes', 'Carcharhinidae', 'Carcharhinus', 'plumbeus');
 
+-- ============================================
+-- COMMENTS
+-- ============================================
+
 COMMENT ON TABLE species IS 'Reference table of shark species with taxonomy information';
-COMMENT ON TABLE user_profiles IS 'Extended user profile information';
-COMMENT ON TABLE shark_specimens IS 'Shark specimen data collected by researchers';
+COMMENT ON TABLE user_profiles IS 'Scientist profile information (extends Supabase auth.users)';
+COMMENT ON TABLE shark_specimens IS 'Shark specimen/sample data collected by researchers';
+COMMENT ON VIEW specimens_with_details IS 'Specimens joined with species and owner profile info';
+COMMENT ON VIEW profiles_with_sample_count IS 'User profiles with count of their specimens';

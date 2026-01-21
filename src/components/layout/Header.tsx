@@ -32,6 +32,7 @@ export function Header() {
     { label: t('nav.samples'), href: '/samples' },
     { label: t('nav.species'), href: '/species' },
     { label: t('nav.about'), href: '/about' },
+    { label: t('nav.profile', 'Profile'), href: '/profile' },
   ];
 
   const handleLanguageChange = (lang: string) => {
