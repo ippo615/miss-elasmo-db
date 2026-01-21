@@ -11,7 +11,7 @@ import { Button } from '../components/ui/Button';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
 import { SearchPanel } from '../components/search/SearchPanel';
 import { useSpecimenSearch } from '../hooks/useSpecimenSearch';
-import { useSpecies } from '../hooks/useSpecies';
+import { useSpeciesContext } from '../contexts';
 import { isMockMode } from '../lib/mock-data';
 import { toTitleCase } from '../lib/utils';
 
@@ -38,7 +38,7 @@ export function SamplesPage() {
     clearFilters,
     deleteSpecimen,
   } = useSpecimenSearch();
-  const { species, getSpeciesById } = useSpecies();
+  const { species, getSpeciesById } = useSpeciesContext();
 
   // Apply species filter from URL parameter
   useEffect(() => {

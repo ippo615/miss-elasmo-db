@@ -6,16 +6,16 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Search, Loader2 } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { Input } from '../components/ui/Input';
-import { useSpecies } from '../hooks/useSpecies';
+import { useSpeciesContext } from '../contexts';
 import { useSpecimens } from '../hooks/useSpecimens';
 import { toTitleCase } from '../lib/utils';
 
 export function SpeciesPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { species, isLoading } = useSpecies();
+  const { species } = useSpeciesContext();
   const { specimens } = useSpecimens();
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -91,17 +91,8 @@ export function SpeciesPage() {
         </p>
       )}
 
-      {/* Loading state */}
-      {isLoading && (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-hidden="true" />
-          <span className="sr-only">{t('table.loading')}</span>
-        </div>
-      )}
-
       {/* Species list grouped by order */}
-      {!isLoading && (
-        <div className="space-y-8">
+      <div className="space-y-8">
           {orderNames.map((order) => (
             <section key={order} aria-labelledby={`order-${order}`}>
               <h2
@@ -151,7 +142,6 @@ export function SpeciesPage() {
             </div>
           )}
         </div>
-      )}
     </div>
   );
 }

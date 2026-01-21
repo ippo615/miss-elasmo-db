@@ -23,7 +23,7 @@ import {
 } from './ui/Select';
 import { Card, CardHeader, CardTitle, CardContent } from './ui/Card';
 import { LocationInput, DEFAULT_LOCATION } from './LocationInput';
-import { useSpecies } from '../hooks/useSpecies';
+import { useSpeciesContext } from '../contexts';
 import { cn, toTitleCase } from '../lib/utils';
 import type {
   SharkSpecimenFormData,
@@ -299,7 +299,7 @@ export function SpecimenForm({
   isEditing = false,
 }: SpecimenFormProps) {
   const { t } = useTranslation();
-  const { species, isLoading: speciesLoading } = useSpecies();
+  const { species } = useSpeciesContext();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {
@@ -343,7 +343,7 @@ export function SpecimenForm({
                   value={field.value}
                   onChange={field.onChange}
                   species={species}
-                  isLoading={speciesLoading}
+                  isLoading={false}
                 />
               )}
             />
