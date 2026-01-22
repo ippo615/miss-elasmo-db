@@ -73,33 +73,6 @@ export function HomePage() {
           ))}
         </div>
       </section>
-
-      {/* Quick Stats Section */}
-      <section
-        className="bg-ocean-50 dark:bg-ocean-950/20 rounded-lg p-8"
-        aria-labelledby="stats-heading"
-      >
-        <h2
-          id="stats-heading"
-          className="text-2xl font-bold text-center mb-8"
-        >
-          Research Impact
-        </h2>
-        <div className="grid gap-8 sm:grid-cols-3 text-center">
-          <div>
-            <p className="text-4xl font-bold text-ocean-600">500+</p>
-            <p className="text-muted-foreground">Species Catalogued</p>
-          </div>
-          <div>
-            <p className="text-4xl font-bold text-ocean-600">10,000+</p>
-            <p className="text-muted-foreground">Specimens Recorded</p>
-          </div>
-          <div>
-            <p className="text-4xl font-bold text-ocean-600">150+</p>
-            <p className="text-muted-foreground">Research Institutions</p>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }
