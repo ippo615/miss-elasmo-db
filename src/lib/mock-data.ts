@@ -49,6 +49,7 @@ function generateRandomSpecimen(id: string, userId: string): SharkSpecimen {
     temperature: Math.floor(Math.random() * 15) + 18,
     tide: tideOptions[Math.floor(Math.random() * tideOptions.length)],
     extended_info: '',
+    deleted_at: null,
   };
 }
 

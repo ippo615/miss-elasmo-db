@@ -1,6 +1,7 @@
 /**
  * Hook for fetching and managing specimen data
  * Uses mock data when Supabase is not configured
+ * Implements soft delete (deleted_at timestamp instead of hard delete)
  */
 
 import { useState, useEffect, useCallback } from 'react';
@@ -33,15 +34,20 @@ export function useSpecimens(): UseSpecimensResult {
     // Use mock data if Supabase is not configured
     if (isMockMode()) {
       await new Promise(resolve => setTimeout(resolve, 300));
-      setSpecimens([...mockStore]);
+      // Filter out soft-deleted specimens
+      const activeSpecimens = mockStore.filter(s => s.deleted_at === null);
+      setSpecimens([...activeSpecimens]);
       setIsLoading(false);
       return;
     }
 
     try {
+      // Supabase RLS policy already filters out deleted specimens for non-owners
+      // But we also filter client-side to ensure consistency
       const { data, error: supabaseError } = await supabase
         .from('shark_specimens')
         .select('*')
+        .is('deleted_at', null)
         .order('created_at', { ascending: false });
 
       if (supabaseError) {
@@ -52,7 +58,8 @@ export function useSpecimens(): UseSpecimensResult {
     } catch (err) {
       setError(err instanceof Error ? err : new Error('Failed to fetch specimens'));
       // Fall back to mock data on error
-      setSpecimens([...mockStore]);
+      const activeSpecimens = mockStore.filter(s => s.deleted_at === null);
+      setSpecimens([...activeSpecimens]);
     } finally {
       setIsLoading(false);
     }
@@ -69,10 +76,11 @@ export function useSpecimens(): UseSpecimensResult {
         id: `mock-${Date.now()}`,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
-      } as SharkSpecimen;
+        deleted_at: null,
+      };
 
       mockStore = [newSpecimen, ...mockStore];
-      setSpecimens([...mockStore]);
+      setSpecimens(prev => [newSpecimen, ...prev]);
       return newSpecimen;
     }
 
@@ -104,7 +112,9 @@ export function useSpecimens(): UseSpecimensResult {
       mockStore = mockStore.map(s =>
         s.id === id ? { ...s, ...updates, updated_at: new Date().toISOString() } : s
       );
-      setSpecimens([...mockStore]);
+      setSpecimens(prev =>
+        prev.map(s => s.id === id ? { ...s, ...updates, updated_at: new Date().toISOString() } : s)
+      );
       return true;
     }
 
@@ -129,23 +139,30 @@ export function useSpecimens(): UseSpecimensResult {
     }
   }, []);
 
+  // Soft delete - sets deleted_at timestamp instead of removing the record
   const deleteSpecimen = useCallback(async (id: string): Promise<boolean> => {
+    const deletedAt = new Date().toISOString();
+
     if (isMockMode()) {
-      mockStore = mockStore.filter(s => s.id !== id);
-      setSpecimens([...mockStore]);
+      mockStore = mockStore.map(s =>
+        s.id === id ? { ...s, deleted_at: deletedAt, updated_at: deletedAt } : s
+      );
+      // Remove from visible specimens list
+      setSpecimens(prev => prev.filter(s => s.id !== id));
       return true;
     }
 
     try {
       const { error: supabaseError } = await supabase
         .from('shark_specimens')
-        .delete()
+        .update({ deleted_at: deletedAt })
         .eq('id', id);
 
       if (supabaseError) {
         throw new Error(supabaseError.message);
       }
 
+      // Remove from visible specimens list
       setSpecimens(prev => prev.filter(s => s.id !== id));
       return true;
     } catch (err) {

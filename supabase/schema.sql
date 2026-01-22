@@ -152,7 +152,10 @@ CREATE TABLE shark_specimens (
 
   -- Timestamps
   created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW()
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+
+  -- Soft delete (null = not deleted, timestamp = when deleted)
+  deleted_at TIMESTAMPTZ DEFAULT NULL
 );
 
 -- Create trigger for shark_specimens updated_at
@@ -166,6 +169,7 @@ CREATE INDEX idx_shark_specimens_user_id ON shark_specimens(user_id);
 CREATE INDEX idx_shark_specimens_species_id ON shark_specimens(species_id);
 CREATE INDEX idx_shark_specimens_created_at ON shark_specimens(created_at DESC);
 CREATE INDEX idx_shark_specimens_location ON shark_specimens(tag_location_lat, tag_location_lng);
+CREATE INDEX idx_shark_specimens_deleted_at ON shark_specimens(deleted_at) WHERE deleted_at IS NULL;
 
 -- ============================================
 -- ROW LEVEL SECURITY (RLS) POLICIES
@@ -198,10 +202,12 @@ CREATE POLICY "Users can update their own profile"
   ON user_profiles FOR UPDATE
   USING (auth.uid() = id);
 
--- Shark specimens: Users can CRUD their own specimens, read others
+-- Shark specimens: Users can CRUD their own specimens, read others (excluding soft-deleted)
+-- Non-deleted specimens are visible to everyone
+-- Deleted specimens are only visible to their owner (for potential recovery)
 CREATE POLICY "Shark specimens are viewable by everyone"
   ON shark_specimens FOR SELECT
-  USING (true);
+  USING (deleted_at IS NULL OR auth.uid() = user_id);
 
 CREATE POLICY "Users can insert their own specimens"
   ON shark_specimens FOR INSERT
@@ -239,7 +245,7 @@ CREATE TRIGGER on_auth_user_created
 -- VIEWS (for convenience)
 -- ============================================
 
--- View to get specimens with species info and owner profile
+-- View to get specimens with species info and owner profile (excludes deleted)
 CREATE OR REPLACE VIEW specimens_with_details AS
 SELECT
   s.*,
@@ -253,13 +259,14 @@ SELECT
   up.visibility AS owner_visibility
 FROM shark_specimens s
 LEFT JOIN species sp ON s.species_id = sp.id
-LEFT JOIN user_profiles up ON s.user_id = up.id;
+LEFT JOIN user_profiles up ON s.user_id = up.id
+WHERE s.deleted_at IS NULL;
 
--- View to get profile with sample count
+-- View to get profile with sample count (excludes deleted specimens)
 CREATE OR REPLACE VIEW profiles_with_sample_count AS
 SELECT
   up.*,
-  COUNT(ss.id) AS sample_count
+  COUNT(ss.id) FILTER (WHERE ss.deleted_at IS NULL) AS sample_count
 FROM user_profiles up
 LEFT JOIN shark_specimens ss ON up.id = ss.user_id
 GROUP BY up.id;

@@ -87,12 +87,15 @@ export interface SharkSpecimen {
 
   // Notes
   extended_info: string;
+
+  // Soft delete - null means not deleted, timestamp means when it was deleted
+  deleted_at: string | null;
 }
 
 // Insert type (omit auto-generated fields)
 export type SharkSpecimenInsert = Omit<
   SharkSpecimen,
-  'id' | 'created_at' | 'updated_at'
+  'id' | 'created_at' | 'updated_at' | 'deleted_at'
 >;
 
 // Update type (all fields optional except id)
