@@ -31,8 +31,8 @@ A modern web application for scientists to share and manage shark specimen resea
 ### Prerequisites
 
 - Node.js 18+
-- npm or yarn
-- A Supabase project (free tier available at [supabase.com](https://supabase.com))
+- npm
+- [Docker Engine](https://docs.docker.com/engine/install/) (for local Supabase)
 
 ### Installation
 
@@ -49,26 +49,87 @@ npm install
 cp .env.example .env
 ```
 
-3. Update `.env` with your Supabase credentials:
+### Local Supabase Setup
+
+The project uses the [Supabase CLI](https://supabase.com/docs/guides/local-development) (installed as a dev dependency) to run a full Supabase stack locally via Docker.
+
+**Linux users:** if you get a "permission denied" error connecting to the Docker socket, add your user to the `docker` group and log out/back in:
+
+```bash
+sudo usermod -aG docker $USER
+# then log out and back in (or reboot)
+```
+
+1. Make sure Docker is running, then start local Supabase:
+
+```bash
+npm run db:start
+```
+
+The first run pulls Docker images and may take a few minutes. When it finishes, it prints your local credentials. Look for the **Project URL** and the **Publishable** key under "Authentication Keys":
+
+```
+Project URL    │ http://127.0.0.1:54321
+Publishable    │ sb_publishable_...
+```
+
+2. Copy those values into your `.env`:
+
+```env
+VITE_SUPABASE_URL=http://127.0.0.1:54321
+VITE_SUPABASE_ANON_KEY=<the Publishable key printed above>
+```
+
+3. Apply the database migration and seed data:
+
+```bash
+npm run db:reset
+```
+
+This runs all migrations in `supabase/migrations/` and then `supabase/seed.sql`, giving you the full schema with 15 shark species pre-loaded.
+
+4. Start the development server:
+
+```bash
+npm run dev
+```
+
+The app will be available at `http://localhost:5173`.
+
+### Stopping and resetting
+
+- `npm run db:stop` — shut down the local Supabase containers
+- `npm run db:reset` — wipe and re-apply all migrations + seed data
+- `npm run db:status` — print local URLs and keys
+
+### Creating new migrations
+
+When you need to change the database schema:
+
+```bash
+npm run db:migration:new <name>
+# e.g. npm run db:migration:new add_photos_table
+```
+
+This creates a new timestamped SQL file in `supabase/migrations/`. Edit it, then run `npm run db:reset` to apply.
+
+### Using a cloud Supabase project
+
+If you prefer to develop against a hosted Supabase project instead of local Docker:
+
+1. Create a project at [supabase.com](https://supabase.com) (free tier available)
+2. Update `.env` with your cloud project credentials:
 
 ```env
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key-here
 ```
 
-4. Set up the database by running the schema in your Supabase SQL editor:
+3. Push the local migrations to your cloud project:
 
 ```bash
-# Copy the contents of supabase/schema.sql and run in Supabase SQL Editor
+npx supabase db push
 ```
-
-5. Start the development server:
-
-```bash
-npm run dev
-```
-
-The app will be available at `http://localhost:5173`
 
 ### Building for Production
 
@@ -105,7 +166,9 @@ src/
 └── types/             # TypeScript type definitions
 
 supabase/
-└── schema.sql         # Database schema and RLS policies
+├── config.toml        # Local Supabase settings
+├── migrations/        # SQL migrations (applied in order)
+└── seed.sql           # Seed data (species reference table)
 ```
 
 ## Data Model
@@ -166,6 +229,11 @@ Add new languages by creating a JSON file in `src/locales/` and updating `src/i1
 | `npm run build` | Build for production |
 | `npm run preview` | Preview production build |
 | `npm run lint` | Run ESLint |
+| `npm run db:start` | Start local Supabase (requires Docker) |
+| `npm run db:stop` | Stop local Supabase containers |
+| `npm run db:reset` | Wipe and re-apply migrations + seed |
+| `npm run db:status` | Print local URLs and keys |
+| `npm run db:migration:new` | Create a new migration file |
 
 ### Adding New Components
 
