@@ -4,5 +4,6 @@ export { NewSamplePage } from './NewSample';
 export { SpeciesPage } from './Species';
 export { AboutPage } from './About';
 export { LoginPage } from './Login';
+export { RegisterPage } from './Register';
 export { ProfilePage } from './Profile';
 export { ProfileEditorPage } from './ProfileEditor';

@@ -7,6 +7,7 @@ import {
   SpeciesPage,
   AboutPage,
   LoginPage,
+  RegisterPage,
   ProfilePage,
   ProfileEditorPage,
 } from './pages';
@@ -42,8 +43,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'register',
-        // TODO: Create RegisterPage
-        element: <LoginPage />,
+        element: <RegisterPage />,
       },
       {
         path: 'profile',

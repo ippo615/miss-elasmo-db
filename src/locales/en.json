@@ -22,9 +22,13 @@
     "confirmPassword": "Confirm Password",
     "forgotPassword": "Forgot Password?",
     "resetPassword": "Reset Password",
+    "fullName": "Full Name",
+    "fullNamePlaceholder": "Jane Smith",
+    "createAccountDescription": "Create your account to start sharing shark sample data with researchers worldwide",
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?",
     "errors": {
+      "nameRequired": "Please enter your full name",
       "invalidEmail": "Please enter a valid email address",
       "passwordTooShort": "Password must be at least 8 characters",
       "passwordMismatch": "Passwords do not match",

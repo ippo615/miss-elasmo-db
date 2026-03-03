@@ -22,9 +22,13 @@
     "confirmPassword": "パスワード確認",
     "forgotPassword": "パスワードをお忘れですか？",
     "resetPassword": "パスワードをリセット",
+    "fullName": "氏名",
+    "fullNamePlaceholder": "山田 太郎",
+    "createAccountDescription": "アカウントを作成して、世界中の研究者とサメのサンプルデータを共有しましょう",
     "noAccount": "アカウントをお持ちでないですか？",
     "hasAccount": "既にアカウントをお持ちですか？",
     "errors": {
+      "nameRequired": "氏名を入力してください",
       "invalidEmail": "有効なメールアドレスを入力してください",
       "passwordTooShort": "パスワードは8文字以上である必要があります",
       "passwordMismatch": "パスワードが一致しません",
