@@ -19,7 +19,7 @@ export default defineConfig({
     outDir: 'dist',
 
     // Generate source maps for debugging
-    sourcemap: true,
+    sourcemap: false,
 
     // Optimize chunk splitting
     rollupOptions: {

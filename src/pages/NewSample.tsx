@@ -9,18 +9,20 @@ import { ArrowLeft, AlertCircle } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { SpecimenForm } from '../components/SpecimenForm';
 import { useSpecimens } from '../hooks/useSpecimens';
+import { useAuth } from '../contexts';
 import { isMockMode } from '../lib/mock-data';
 import type { SharkSpecimenFormData } from '../types/database';
 
 export function NewSamplePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { addSpecimen } = useSpecimens();
 
   const handleSubmit = async (data: SharkSpecimenFormData) => {
     // Transform form data to database format
     const specimenData = {
-      user_id: 'mock-user-1', // In real app, get from auth context
+      user_id: user!.id,
       species_id: data.species,
       sex: data.sex,
       maturity: data.maturity,

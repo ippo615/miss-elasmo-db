@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { Layout } from './components/layout';
+import { ProtectedRoute } from './components/ProtectedRoute';
 import {
   HomePage,
   SamplesPage,
@@ -27,7 +28,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'samples/new',
-        element: <NewSamplePage />,
+        element: <ProtectedRoute><NewSamplePage /></ProtectedRoute>,
       },
       {
         path: 'species',
@@ -47,11 +48,11 @@ export const router = createBrowserRouter([
       },
       {
         path: 'profile',
-        element: <ProfilePage />,
+        element: <ProtectedRoute><ProfilePage /></ProtectedRoute>,
       },
       {
         path: 'profile/edit',
-        element: <ProfileEditorPage />,
+        element: <ProtectedRoute><ProfileEditorPage /></ProtectedRoute>,
       },
       {
         path: 'profile/:userId',

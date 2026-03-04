@@ -17,6 +17,7 @@ import { Textarea } from '../components/ui/Textarea';
 import { Switch } from '../components/ui/Switch';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/Card';
 import { useProfile } from '../hooks/useProfile';
+import { useAuth } from '../contexts';
 import { isMockMode } from '../lib/mock-data';
 import type { ScientistProfileFormData } from '../types/database';
 import { defaultProfileVisibility } from '../types/database';
@@ -80,7 +81,8 @@ function VisibilityToggle({
 export function ProfileEditorPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { profile, isLoading, updateProfile } = useProfile();
+  const { user } = useAuth();
+  const { profile, isLoading, updateProfile } = useProfile(user?.id);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const defaultValues: ScientistProfileFormData = {

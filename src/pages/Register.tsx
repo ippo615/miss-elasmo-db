@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -16,6 +16,7 @@ import {
   CardContent,
   CardFooter,
 } from '../components/ui/Card';
+import { useAuth } from '../contexts';
 
 const registerSchema = z
   .object({
@@ -33,9 +34,12 @@ type RegisterFormData = z.infer<typeof registerSchema>;
 
 export function RegisterPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { user, signUp } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const {
     register,
@@ -45,11 +49,21 @@ export function RegisterPage() {
     resolver: zodResolver(registerSchema),
   });
 
+  // Redirect if already authenticated
+  if (user) {
+    return <Navigate to="/profile" replace />;
+  }
+
   const onSubmit = async (data: RegisterFormData) => {
     setIsLoading(true);
-    // TODO: Implement Supabase authentication
-    console.log('Register attempt:', data);
-    setTimeout(() => setIsLoading(false), 1000);
+    setAuthError(null);
+    const { error } = await signUp(data.email, data.password, data.fullName);
+    if (error) {
+      setAuthError(error.message);
+      setIsLoading(false);
+    } else {
+      navigate('/profile');
+    }
   };
 
   return (
@@ -63,6 +77,11 @@ export function RegisterPage() {
         </CardHeader>
         <form onSubmit={handleSubmit(onSubmit)}>
           <CardContent className="space-y-4">
+            {authError && (
+              <div className="rounded-md bg-destructive/10 border border-destructive/20 p-3">
+                <p className="text-sm text-destructive">{authError}</p>
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="fullName">{t('auth.fullName')}</Label>
               <Input

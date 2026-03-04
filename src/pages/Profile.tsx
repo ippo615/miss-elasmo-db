@@ -23,13 +23,14 @@ import { Button } from '../components/ui/Button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/Card';
 import { useProfile } from '../hooks/useProfile';
 import { useSpecimens } from '../hooks/useSpecimens';
-import { useSpeciesContext } from '../contexts';
+import { useSpeciesContext, useAuth } from '../contexts';
 import { toTitleCase } from '../lib/utils';
 
 export function ProfilePage() {
   const { t } = useTranslation();
   const { userId } = useParams<{ userId?: string }>();
-  const { profile, isLoading: profileLoading, error } = useProfile(userId);
+  const { user } = useAuth();
+  const { profile, isLoading: profileLoading, error } = useProfile(userId || user?.id);
   const { specimens, isLoading: specimensLoading } = useSpecimens();
   const { getSpeciesById } = useSpeciesContext();
 

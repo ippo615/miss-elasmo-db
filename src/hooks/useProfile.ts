@@ -40,11 +40,14 @@ export function useProfile(userId?: string): UseProfileResult {
     }
 
     try {
-      const targetUserId = userId || 'mock-user-1'; // In real app, get from auth context
+      if (!userId) {
+        setIsLoading(false);
+        return;
+      }
       const { data, error: supabaseError } = await supabase
-        .from('scientist_profiles')
+        .from('public_user_profiles')
         .select('*')
-        .eq('id', targetUserId)
+        .eq('id', userId)
         .single();
 
       if (supabaseError) {
@@ -76,7 +79,7 @@ export function useProfile(userId?: string): UseProfileResult {
 
     try {
       const { error: supabaseError } = await supabase
-        .from('scientist_profiles')
+        .from('user_profiles')
         .update(updates)
         .eq('id', profile?.id);
 

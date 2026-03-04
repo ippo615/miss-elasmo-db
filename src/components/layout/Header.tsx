@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Menu, X, Globe, Sun, Moon, Monitor } from 'lucide-react';
+import { Menu, X, Globe, Sun, Moon, Monitor, LogOut } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { useTheme } from '../../hooks/useTheme';
+import { useAuth } from '../../contexts';
 import {
   Select,
   SelectContent,
@@ -24,6 +25,7 @@ export function Header() {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { theme, cycleTheme } = useTheme();
+  const { user, signOut } = useAuth();
 
   const ThemeIcon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor;
 
@@ -120,10 +122,17 @@ export function Header() {
             </Select>
           </div>
 
-          {/* Auth Button (placeholder) */}
-          <Button variant="outline" size="sm" asChild>
-            <Link to="/login">{t('nav.signIn')}</Link>
-          </Button>
+          {/* Auth Button */}
+          {user ? (
+            <Button variant="outline" size="sm" onClick={signOut}>
+              <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
+              {t('nav.signOut', 'Sign Out')}
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm" asChild>
+              <Link to="/login">{t('nav.signIn')}</Link>
+            </Button>
+          )}
 
           {/* Mobile menu button */}
           <Button

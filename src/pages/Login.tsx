@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -16,6 +16,7 @@ import {
   CardContent,
   CardFooter,
 } from '../components/ui/Card';
+import { useAuth } from '../contexts';
 
 const loginSchema = z.object({
   email: z.string().email('auth.errors.invalidEmail'),
@@ -26,8 +27,11 @@ type LoginFormData = z.infer<typeof loginSchema>;
 
 export function LoginPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { user, signIn } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const {
     register,
@@ -37,11 +41,21 @@ export function LoginPage() {
     resolver: zodResolver(loginSchema),
   });
 
+  // Redirect if already authenticated
+  if (user) {
+    return <Navigate to="/profile" replace />;
+  }
+
   const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
-    // TODO: Implement Supabase authentication
-    console.log('Login attempt:', data);
-    setTimeout(() => setIsLoading(false), 1000);
+    setAuthError(null);
+    const { error } = await signIn(data.email, data.password);
+    if (error) {
+      setAuthError(error.message);
+      setIsLoading(false);
+    } else {
+      navigate('/profile');
+    }
   };
 
   return (
@@ -55,6 +69,11 @@ export function LoginPage() {
         </CardHeader>
         <form onSubmit={handleSubmit(onSubmit)}>
           <CardContent className="space-y-4">
+            {authError && (
+              <div className="rounded-md bg-destructive/10 border border-destructive/20 p-3">
+                <p className="text-sm text-destructive">{authError}</p>
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="email">{t('auth.email')}</Label>
               <Input
