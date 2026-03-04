@@ -5,10 +5,13 @@
   },
   "nav": {
     "home": "Home",
+    "search": "Search",
+    "browse": "Browse",
     "samples": "Samples",
     "species": "Species",
     "about": "About",
     "profile": "Profile",
+    "myProfile": "My Profile",
     "signIn": "Sign In",
     "signOut": "Sign Out",
     "register": "Register"

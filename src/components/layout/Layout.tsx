@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom';
+import { Link, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Header } from './Header';
 
@@ -30,9 +30,16 @@ export function Layout() {
           <p className="text-center text-sm text-muted-foreground md:text-left">
             &copy; {new Date().getFullYear()} {t('app.title')}
           </p>
-          <p className="text-center text-sm text-muted-foreground md:text-right">
-            {t('app.description')}
-          </p>
+          <div className="flex items-center gap-4 text-sm text-muted-foreground">
+            <Link
+              to="/about"
+              className="hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm"
+            >
+              {t('nav.about')}
+            </Link>
+            <span aria-hidden="true">&middot;</span>
+            <span>{t('app.description')}</span>
+          </div>
         </div>
       </footer>
     </div>

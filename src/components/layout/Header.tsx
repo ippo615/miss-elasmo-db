@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Menu, X, Globe, Sun, Moon, Monitor, LogOut } from 'lucide-react';
+import { Menu, X, Globe, Sun, Moon, Monitor, LogOut, Search, BookOpen, UserCircle } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { useTheme } from '../../hooks/useTheme';
 import { useAuth } from '../../contexts';
@@ -18,6 +18,7 @@ import { supportedLanguages, type LanguageCode } from '../../i18n';
 interface NavItem {
   label: string;
   href: string;
+  icon?: React.ReactNode;
 }
 
 export function Header() {
@@ -30,11 +31,9 @@ export function Header() {
   const ThemeIcon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor;
 
   const navItems: NavItem[] = [
-    { label: t('nav.home'), href: '/' },
-    { label: t('nav.samples'), href: '/samples' },
-    { label: t('nav.species'), href: '/species' },
-    { label: t('nav.about'), href: '/about' },
-    { label: t('nav.profile', 'Profile'), href: '/profile' },
+    { label: t('nav.search'), href: '/samples', icon: <Search className="h-4 w-4" aria-hidden="true" /> },
+    { label: t('nav.browse'), href: '/species', icon: <BookOpen className="h-4 w-4" aria-hidden="true" /> },
+    { label: t('nav.myProfile'), href: '/profile', icon: <UserCircle className="h-4 w-4" aria-hidden="true" /> },
   ];
 
   const handleLanguageChange = (lang: string) => {
@@ -74,13 +73,14 @@ export function Header() {
               key={item.href}
               to={item.href}
               className={cn(
-                'text-sm font-medium transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm px-1',
+                'flex items-center gap-1.5 text-sm font-medium transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm px-1',
                 isActivePath(item.href)
                   ? 'text-primary'
                   : 'text-muted-foreground'
               )}
               aria-current={isActivePath(item.href) ? 'page' : undefined}
             >
+              {item.icon}
               {item.label}
             </Link>
           ))}
@@ -170,7 +170,7 @@ export function Header() {
                 key={item.href}
                 to={item.href}
                 className={cn(
-                  'block rounded-md px-3 py-2 text-base font-medium transition-colors',
+                  'flex items-center gap-2 rounded-md px-3 py-2 text-base font-medium transition-colors',
                   isActivePath(item.href)
                     ? 'bg-primary/10 text-primary'
                     : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
@@ -178,6 +178,7 @@ export function Header() {
                 onClick={() => setMobileMenuOpen(false)}
                 aria-current={isActivePath(item.href) ? 'page' : undefined}
               >
+                {item.icon}
                 {item.label}
               </Link>
             ))}

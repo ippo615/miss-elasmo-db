@@ -5,10 +5,13 @@
   },
   "nav": {
     "home": "ホーム",
+    "search": "検索",
+    "browse": "一覧",
     "samples": "サンプル",
     "species": "種",
     "about": "概要",
     "profile": "プロフィール",
+    "myProfile": "マイプロフィール",
     "signIn": "ログイン",
     "signOut": "ログアウト",
     "register": "登録"
