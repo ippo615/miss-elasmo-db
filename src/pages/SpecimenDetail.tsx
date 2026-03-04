@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker } from 'react-leaflet';
 import { ArrowLeft, Loader2, MapPin } from 'lucide-react';
+import { Button } from '../components/ui/Button';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
 import { CollectorInfo } from '../components/CollectorInfo';
 import { useSpecimens } from '../hooks/useSpecimens';
@@ -48,7 +49,7 @@ export function SpecimenDetailPage() {
   const { t } = useTranslation();
   const { specimenId } = useParams<{ specimenId: string }>();
   const { user } = useAuth();
-  const { specimens, isLoading } = useSpecimens();
+  const { specimens, isLoading, updateSpecimen } = useSpecimens();
   const { getSpeciesById } = useSpeciesContext();
 
   const specimen = useMemo(
@@ -116,13 +117,40 @@ export function SpecimenDetailPage() {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {t('nav.samples')}
         </Link>
-        <h1 className="text-3xl font-bold tracking-tight">
-          {speciesData ? toTitleCase(speciesData.common_name) : 'Unknown Species'}
-        </h1>
+        <div className="flex items-center gap-3 flex-wrap">
+          <h1 className="text-3xl font-bold tracking-tight">
+            {speciesData ? toTitleCase(speciesData.common_name) : 'Unknown Species'}
+          </h1>
+          <span
+            className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
+              specimen.available
+                ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400'
+            }`}
+          >
+            {specimen.available
+              ? t('options.availability.available')
+              : t('options.availability.unavailable')}
+          </span>
+        </div>
         {speciesData && (
           <p className="text-muted-foreground italic">
             {speciesData.genus} {speciesData.species}
           </p>
+        )}
+        {user?.id === specimen.user_id && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-2"
+            onClick={() =>
+              updateSpecimen(specimen.id, { available: !specimen.available })
+            }
+          >
+            {specimen.available
+              ? t('specimen.actions.markUnavailable')
+              : t('specimen.actions.markAvailable')}
+          </Button>
         )}
       </div>
 

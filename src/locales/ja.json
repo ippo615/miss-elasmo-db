@@ -83,7 +83,12 @@
       "tagLocation": "タグ位置",
       "latitude": "緯度",
       "longitude": "経度",
-      "extendedInfo": "追加情報"
+      "extendedInfo": "追加情報",
+      "availability": "利用可否"
+    },
+    "actions": {
+      "markUnavailable": "利用不可にする",
+      "markAvailable": "利用可能にする"
     },
     "hints": {
       "extendedInfo": "追加情報をここに入力してください。例えば、サンプルタイプが標準タイプでない場合は、ここで説明できます。"
@@ -138,6 +143,10 @@
       "falling": "下げ潮",
       "high": "満潮",
       "low": "干潮"
+    },
+    "availability": {
+      "available": "利用可能",
+      "unavailable": "利用不可"
     }
   },
   "location": {

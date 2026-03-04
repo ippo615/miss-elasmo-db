@@ -228,6 +228,11 @@ export function SamplesPage() {
                               {t(`options.sampleType.${specimen.sample_type}`)}
                             </span>
                           )}
+                          {!specimen.available && (
+                            <span className="bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 px-2 py-1 rounded font-medium">
+                              {t('options.availability.unavailable')}
+                            </span>
+                          )}
                         </div>
 
                         {/* Collector contact info */}

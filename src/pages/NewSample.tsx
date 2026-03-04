@@ -43,6 +43,7 @@ export function NewSamplePage() {
       tag_location_lat: data.tagLocation.lat,
       tag_location_lng: data.tagLocation.lng,
       extended_info: data.extendedInfo,
+      available: true,
     };
 
     const result = await addSpecimen(specimenData);

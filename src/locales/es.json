@@ -83,7 +83,12 @@
       "tagLocation": "Ubicación de Etiqueta",
       "latitude": "Latitud",
       "longitude": "Longitud",
-      "extendedInfo": "Información Adicional"
+      "extendedInfo": "Información Adicional",
+      "availability": "Disponibilidad"
+    },
+    "actions": {
+      "markUnavailable": "Marcar como No Disponible",
+      "markAvailable": "Marcar como Disponible"
     },
     "hints": {
       "extendedInfo": "Coloque cualquier información adicional aquí, por ejemplo si el tipo de muestra no es uno de los tipos estándar puede describirlo aquí."
@@ -138,6 +143,10 @@
       "falling": "Bajando",
       "high": "Alta",
       "low": "Baja"
+    },
+    "availability": {
+      "available": "Disponible",
+      "unavailable": "No Disponible"
     }
   },
   "location": {

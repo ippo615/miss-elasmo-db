@@ -83,7 +83,12 @@
       "tagLocation": "Tag Location",
       "latitude": "Latitude",
       "longitude": "Longitude",
-      "extendedInfo": "Extended Info"
+      "extendedInfo": "Extended Info",
+      "availability": "Availability"
+    },
+    "actions": {
+      "markUnavailable": "Mark as Unavailable",
+      "markAvailable": "Mark as Available"
     },
     "hints": {
       "extendedInfo": "Place any additional information you want here, for example if the sample type is not one of the standard types you can describe it here."
@@ -138,6 +143,10 @@
       "falling": "Falling",
       "high": "High",
       "low": "Low"
+    },
+    "availability": {
+      "available": "Available",
+      "unavailable": "Unavailable"
     }
   },
   "location": {

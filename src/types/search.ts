@@ -12,6 +12,8 @@ import type {
   Tide,
 } from './database';
 
+export type Availability = 'available' | 'unavailable';
+
 /**
  * Filter mode: include matches or exclude matches
  */
@@ -53,6 +55,7 @@ export interface SpecimenSearchCriteria {
   releaseCondition: EnumFilter<ReleaseCondition>;
   sampleType: EnumFilter<SampleType>;
   tide: EnumFilter<Tide>;
+  availability: EnumFilter<Availability>;
 
   // Numeric range filters
   preCaudalLength: RangeFilter;
@@ -86,6 +89,7 @@ export const defaultSearchCriteria: SpecimenSearchCriteria = {
   releaseCondition: { values: [], mode: 'include' },
   sampleType: { values: [], mode: 'include' },
   tide: { values: [], mode: 'include' },
+  availability: { values: [], mode: 'include' },
   preCaudalLength: { mode: 'include' },
   finLength: { mode: 'include' },
   tailLength: { mode: 'include' },

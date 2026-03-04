@@ -88,6 +88,9 @@ export interface SharkSpecimen {
   // Notes
   extended_info: string;
 
+  // Availability
+  available: boolean;
+
   // Soft delete - null means not deleted, timestamp means when it was deleted
   deleted_at: string | null;
 }

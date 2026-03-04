@@ -1098,7 +1098,8 @@ INSERT INTO species (id, common_name, "order", family, genus, species, discovery
   (1117, 'oman cownose ray', 'myliobatiformes', 'rhinopteridae', 'rhinoptera', 'rhinoptera jayakari', '1895', 'Boulenger'),
   (1118, 'lusitanian cownose ray', 'myliobatiformes', 'rhinopteridae', 'rhinoptera', 'rhinoptera marginata', '1817', 'Saint-Hilaire'),
   (1119, 'Australian cownose ray', 'myliobatiformes', 'rhinopteridae', 'rhinoptera', 'rhinoptera neglecta', '1912', 'Ogilby'),
-  (1120, 'pacific cownose ray', 'myliobatiformes', 'rhinopteridae', 'rhinoptera', 'rhinoptera steindachneri', '1891', 'Evermann & Jenkins');
+  (1120, 'pacific cownose ray', 'myliobatiformes', 'rhinopteridae', 'rhinoptera', 'rhinoptera steindachneri', '1891', 'Evermann & Jenkins')
+ON CONFLICT (genus, species) DO NOTHING;
 
 -- Reset the species id sequence to continue after the last inserted id
 SELECT setval('species_id_seq', (SELECT MAX(id) FROM species));

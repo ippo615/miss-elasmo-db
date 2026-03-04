@@ -280,6 +280,7 @@ export function SearchPanel({
                       className="mt-7"
                     />
                   </div>
+
                 </div>
               </FilterSection>
 

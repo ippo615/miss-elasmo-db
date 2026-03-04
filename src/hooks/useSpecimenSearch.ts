@@ -69,12 +69,15 @@ export function useSpecimenSearch(): UseSpecimenSearchResult {
   // Debounce the criteria for filtering
   const debouncedCriteria = useDebounce(criteria, 300);
 
-  // Filter specimens using debounced criteria
+  // Filter specimens using debounced criteria, then sort available before unavailable
   const filteredSpecimens = useMemo(() => {
-    if (!hasActiveFilters(debouncedCriteria)) {
-      return specimens;
-    }
-    return filterSpecimens(specimens, debouncedCriteria);
+    const filtered = hasActiveFilters(debouncedCriteria)
+      ? filterSpecimens(specimens, debouncedCriteria)
+      : specimens;
+    return [...filtered].sort((a, b) => {
+      if (a.available === b.available) return 0;
+      return a.available ? -1 : 1;
+    });
   }, [specimens, debouncedCriteria]);
 
   // Update enum filter values
