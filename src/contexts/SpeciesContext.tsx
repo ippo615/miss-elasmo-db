@@ -3,11 +3,12 @@
  * Loads species data once at app startup and shows loading screen
  */
 
-import { createContext, useContext, useState, useEffect, useMemo, type ReactNode } from 'react';
-import { supabase } from '../lib/supabase';
-import { mockSpecies, isMockMode } from '../lib/mock-data';
-import { LoadingScreen } from '../components/LoadingScreen';
+import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import speciesData from '../data/species.json';
 import type { Species } from '../types/database';
+
+// Species is static taxonomy reference data — always load from the bundled JSON
+const allSpecies: Species[] = speciesData as Species[];
 
 interface SpeciesContextValue {
   species: Species[];
@@ -24,58 +25,17 @@ interface SpeciesProviderProps {
 }
 
 export function SpeciesProvider({ children }: SpeciesProviderProps) {
-  const [species, setSpecies] = useState<Species[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
-
-  useEffect(() => {
-    async function fetchSpecies() {
-      setIsLoading(true);
-      setError(null);
-
-      // Use mock data if Supabase is not configured
-      if (isMockMode()) {
-        // Simulate network delay for realistic UX
-        await new Promise(resolve => setTimeout(resolve, 500));
-        setSpecies(mockSpecies);
-        setIsLoading(false);
-        return;
-      }
-
-      try {
-        const { data, error: supabaseError } = await supabase
-          .from('species')
-          .select('*')
-          .order('common_name');
-
-        if (supabaseError) {
-          throw new Error(supabaseError.message);
-        }
-
-        setSpecies((data as Species[]) || []);
-      } catch (err) {
-        setError(err instanceof Error ? err : new Error('Failed to fetch species'));
-        // Fall back to mock data on error
-        setSpecies(mockSpecies);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    fetchSpecies();
-  }, []);
-
   const getSpeciesById = useMemo(() => {
-    const speciesMap = new Map(species.map(s => [s.id, s]));
+    const speciesMap = new Map(allSpecies.map(s => [s.id, s]));
     return (id: number) => speciesMap.get(id);
-  }, [species]);
+  }, []);
 
   const searchSpecies = useMemo(() => {
     return (query: string) => {
-      if (!query.trim()) return species;
+      if (!query.trim()) return allSpecies;
 
       const lowerQuery = query.toLowerCase();
-      return species.filter(s =>
+      return allSpecies.filter(s =>
         s.common_name.toLowerCase().includes(lowerQuery) ||
         s.order.toLowerCase().includes(lowerQuery) ||
         s.family.toLowerCase().includes(lowerQuery) ||
@@ -83,20 +43,15 @@ export function SpeciesProvider({ children }: SpeciesProviderProps) {
         s.species.toLowerCase().includes(lowerQuery)
       );
     };
-  }, [species]);
+  }, []);
 
   const value: SpeciesContextValue = {
-    species,
-    isLoading,
-    error,
+    species: allSpecies,
+    isLoading: false,
+    error: null,
     getSpeciesById,
     searchSpecies,
   };
-
-  // Show loading screen while fetching initial data
-  if (isLoading) {
-    return <LoadingScreen message="Loading species database..." />;
-  }
 
   return (
     <SpeciesContext.Provider value={value}>
