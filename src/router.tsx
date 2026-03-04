@@ -4,6 +4,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import {
   HomePage,
   SamplesPage,
+  SpecimenDetailPage,
   NewSamplePage,
   SpeciesPage,
   AboutPage,
@@ -29,6 +30,10 @@ export const router = createBrowserRouter([
       {
         path: 'samples/new',
         element: <ProtectedRoute><NewSamplePage /></ProtectedRoute>,
+      },
+      {
+        path: 'samples/:specimenId',
+        element: <SpecimenDetailPage />,
       },
       {
         path: 'species',

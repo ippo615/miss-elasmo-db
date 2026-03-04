@@ -6,95 +6,16 @@
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Plus, Loader2, AlertCircle, Trash2, MapPin, User, Mail, Phone, Building, Lock } from 'lucide-react';
+import { Plus, Loader2, AlertCircle, Trash2, MapPin } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
+import { CollectorInfo } from '../components/CollectorInfo';
 import { SearchPanel } from '../components/search/SearchPanel';
 import { useSpecimenSearch } from '../hooks/useSpecimenSearch';
 import { useCollectorProfiles } from '../hooks/useCollectorProfiles';
 import { useSpeciesContext, useAuth } from '../contexts';
 import { isMockMode } from '../lib/mock-data';
 import { toTitleCase } from '../lib/utils';
-import type { ScientistProfile, ProfileVisibility } from '../types/database';
-
-/** Renders the public contact snippet for a collector. */
-function CollectorInfo({
-  profile,
-  isLoggedIn,
-}: {
-  profile: ScientistProfile | undefined;
-  isLoggedIn: boolean;
-}) {
-  const { t } = useTranslation();
-
-  if (!isLoggedIn) {
-    return (
-      <div className="flex items-center gap-1.5 text-xs text-muted-foreground italic">
-        <Lock className="h-3 w-3 flex-shrink-0" aria-hidden="true" />
-        {t('samples.collector.signInToView')}
-      </div>
-    );
-  }
-
-  if (!profile) return null;
-
-  const vis = (profile.visibility ?? {}) as ProfileVisibility;
-
-  // Collect visible contact fields
-  const parts: { icon: React.ReactNode; text: string }[] = [];
-
-  if (vis.name && profile.name) {
-    parts.push({
-      icon: <User className="h-3 w-3 flex-shrink-0" aria-hidden="true" />,
-      text: profile.name,
-    });
-  }
-
-  if (vis.institution && profile.institution) {
-    parts.push({
-      icon: <Building className="h-3 w-3 flex-shrink-0" aria-hidden="true" />,
-      text: profile.institution,
-    });
-  }
-
-  if (vis.email && profile.email) {
-    parts.push({
-      icon: <Mail className="h-3 w-3 flex-shrink-0" aria-hidden="true" />,
-      text: profile.email,
-    });
-  }
-
-  if (vis.phone && profile.phone) {
-    parts.push({
-      icon: <Phone className="h-3 w-3 flex-shrink-0" aria-hidden="true" />,
-      text: profile.phone,
-    });
-  }
-
-  const hasDirectContact = !!(vis.email && profile.email) || !!(vis.phone && profile.phone);
-
-  if (parts.length === 0) {
-    return (
-      <div className="text-xs text-muted-foreground italic">
-        {t('samples.collector.noPublicInfo')}
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-      {parts.map((p, i) => (
-        <span key={i} className="inline-flex items-center gap-1">
-          {p.icon}
-          {p.text}
-        </span>
-      ))}
-      {!hasDirectContact && (
-        <span className="italic">{t('samples.collector.noDirectContact')}</span>
-      )}
-    </div>
-  );
-}
 
 export function SamplesPage() {
   const { t } = useTranslation();
@@ -144,7 +65,9 @@ export function SamplesPage() {
     }
   }, []);
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (id: string, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     if (window.confirm('Are you sure you want to delete this specimen?')) {
       await deleteSpecimen(id);
     }
@@ -272,82 +195,88 @@ export function SamplesPage() {
             const collectorProfile = collectorProfiles.get(specimen.user_id);
 
             return (
-              <Card key={specimen.id}>
-                <CardContent className="p-4">
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                    <div className="space-y-1 flex-1 min-w-0">
-                      <h3 className="font-semibold">
-                        {speciesData ? toTitleCase(speciesData.common_name) : 'Unknown Species'}
-                      </h3>
-                      {speciesData && (
-                        <p className="text-sm text-muted-foreground">
-                          {speciesData.genus} {speciesData.species}
-                        </p>
-                      )}
-                      <div className="flex flex-wrap gap-2 text-xs">
-                        {specimen.sex && (
-                          <span className="bg-secondary px-2 py-1 rounded">
-                            {t(`options.sex.${specimen.sex}`)}
-                          </span>
+              <Link
+                key={specimen.id}
+                to={`/samples/${specimen.id}`}
+                className="block rounded-lg transition-colors hover:ring-2 hover:ring-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Card>
+                  <CardContent className="p-4">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                      <div className="space-y-1 flex-1 min-w-0">
+                        <h3 className="font-semibold">
+                          {speciesData ? toTitleCase(speciesData.common_name) : 'Unknown Species'}
+                        </h3>
+                        {speciesData && (
+                          <p className="text-sm text-muted-foreground">
+                            {speciesData.genus} {speciesData.species}
+                          </p>
                         )}
-                        {specimen.maturity && (
-                          <span className="bg-secondary px-2 py-1 rounded">
-                            {t(`options.maturity.${specimen.maturity}`)}
+                        <div className="flex flex-wrap gap-2 text-xs">
+                          {specimen.sex && (
+                            <span className="bg-secondary px-2 py-1 rounded">
+                              {t(`options.sex.${specimen.sex}`)}
+                            </span>
+                          )}
+                          {specimen.maturity && (
+                            <span className="bg-secondary px-2 py-1 rounded">
+                              {t(`options.maturity.${specimen.maturity}`)}
+                            </span>
+                          )}
+                          {specimen.sample_type && (
+                            <span className="bg-secondary px-2 py-1 rounded">
+                              {t(`options.sampleType.${specimen.sample_type}`)}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Collector contact info */}
+                        <div className="pt-1.5 border-t border-border/50 mt-2">
+                          <span className="text-xs font-medium text-muted-foreground">
+                            {t('samples.collector.label')}
                           </span>
-                        )}
-                        {specimen.sample_type && (
-                          <span className="bg-secondary px-2 py-1 rounded">
-                            {t(`options.sampleType.${specimen.sample_type}`)}
-                          </span>
-                        )}
+                          <CollectorInfo
+                            profile={collectorProfile}
+                            isLoggedIn={!!user}
+                          />
+                        </div>
                       </div>
 
-                      {/* Collector contact info */}
-                      <div className="pt-1.5 border-t border-border/50 mt-2">
-                        <span className="text-xs font-medium text-muted-foreground">
-                          {t('samples.collector.label')}
-                        </span>
-                        <CollectorInfo
-                          profile={collectorProfile}
-                          isLoggedIn={!!user}
-                        />
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                        {/* Measurements */}
+                        <div className="text-sm text-muted-foreground">
+                          {specimen.standard_length > 0 && (
+                            <span>{specimen.standard_length} cm</span>
+                          )}
+                        </div>
+
+                        {/* Location */}
+                        <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                          <MapPin className="h-3 w-3" aria-hidden="true" />
+                          <span>
+                            {specimen.tag_location_lat.toFixed(2)}, {specimen.tag_location_lng.toFixed(2)}
+                          </span>
+                        </div>
+
+                        {/* Date */}
+                        <div className="text-sm text-muted-foreground">
+                          {new Date(specimen.created_at).toLocaleDateString()}
+                        </div>
+
+                        {/* Actions */}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={(e) => handleDelete(specimen.id, e)}
+                          aria-label="Delete specimen"
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
+                        </Button>
                       </div>
                     </div>
-
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                      {/* Measurements */}
-                      <div className="text-sm text-muted-foreground">
-                        {specimen.standard_length > 0 && (
-                          <span>{specimen.standard_length} cm</span>
-                        )}
-                      </div>
-
-                      {/* Location */}
-                      <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                        <MapPin className="h-3 w-3" aria-hidden="true" />
-                        <span>
-                          {specimen.tag_location_lat.toFixed(2)}, {specimen.tag_location_lng.toFixed(2)}
-                        </span>
-                      </div>
-
-                      {/* Date */}
-                      <div className="text-sm text-muted-foreground">
-                        {new Date(specimen.created_at).toLocaleDateString()}
-                      </div>
-
-                      {/* Actions */}
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleDelete(specimen.id)}
-                        aria-label="Delete specimen"
-                      >
-                        <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              </Link>
             );
           })}
         </div>

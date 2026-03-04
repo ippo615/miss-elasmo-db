@@ -1,5 +1,6 @@
 export { HomePage } from './Home';
 export { SamplesPage } from './Samples';
+export { SpecimenDetailPage } from './SpecimenDetail';
 export { NewSamplePage } from './NewSample';
 export { SpeciesPage } from './Species';
 export { AboutPage } from './About';
