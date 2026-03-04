@@ -17,10 +17,11 @@ export default defineConfig(({ mode }) => {
     connectSources.push('ws:');
   }
 
-  // Vite injects inline scripts for module preloading — allow them in dev/preview
+  // Production: strict script-src.
+  // Dev: Vite's module system uses inline scripts and new Function() for HMR/transforms.
   const scriptSrc = mode === 'production'
     ? "script-src 'self'"
-    : "script-src 'self' 'unsafe-inline'";
+    : "script-src 'self' 'unsafe-inline' 'unsafe-eval'";
 
   const csp = [
     "default-src 'self'",
