@@ -6,7 +6,7 @@
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Plus, Loader2, AlertCircle, Trash2, MapPin } from 'lucide-react';
+import { Plus, Loader2, AlertCircle, MapPin } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
 import { CollectorInfo } from '../components/CollectorInfo';
@@ -39,7 +39,6 @@ export function SamplesPage() {
     updateSpeciesFilter,
     updateSpeciesMode,
     clearFilters,
-    deleteSpecimen,
   } = useSpecimenSearch();
   const { species, getSpeciesById } = useSpeciesContext();
 
@@ -64,14 +63,6 @@ export function SamplesPage() {
       }
     }
   }, []);
-
-  const handleDelete = async (id: string, e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (window.confirm('Are you sure you want to delete this specimen?')) {
-      await deleteSpecimen(id);
-    }
-  };
 
   return (
     <div className="space-y-6">
@@ -268,15 +259,6 @@ export function SamplesPage() {
                           {new Date(specimen.created_at).toLocaleDateString()}
                         </div>
 
-                        {/* Actions */}
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={(e) => handleDelete(specimen.id, e)}
-                          aria-label="Delete specimen"
-                        >
-                          <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
-                        </Button>
                       </div>
                     </div>
                   </CardContent>
