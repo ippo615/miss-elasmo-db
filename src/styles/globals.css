@@ -42,7 +42,7 @@
   --color-input: #e2e8f0;
   --color-ring: var(--color-ocean-700);
 
-  --font-family-sans: 'Inter', system-ui, sans-serif;
+  --font-family-sans: 'Inter Variable', system-ui, sans-serif;
 
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;

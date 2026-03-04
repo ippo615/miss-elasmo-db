@@ -32,8 +32,16 @@
       "invalidEmail": "Por favor ingrese un correo electrónico válido",
       "passwordTooShort": "La contraseña debe tener al menos 8 caracteres",
       "passwordMismatch": "Las contraseñas no coinciden",
+      "passwordTooWeak": "La contraseña es demasiado débil. Intente una frase más larga o una mezcla de caracteres.",
       "invalidCredentials": "Correo electrónico o contraseña inválidos",
-      "emailInUse": "Este correo electrónico ya está registrado"
+      "emailInUse": "Este correo electrónico ya está registrado",
+      "tooManyAttempts": "Demasiados intentos fallidos. Por favor espere {{seconds}} segundos."
+    },
+    "passwordStrength": {
+      "weak": "Débil",
+      "fair": "Regular",
+      "good": "Buena",
+      "strong": "Fuerte"
     }
   },
   "form": {

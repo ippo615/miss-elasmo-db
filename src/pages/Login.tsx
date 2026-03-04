@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -20,10 +20,13 @@ import { useAuth } from '../contexts';
 
 const loginSchema = z.object({
   email: z.string().email('auth.errors.invalidEmail'),
-  password: z.string().min(8, 'auth.errors.passwordTooShort'),
+  password: z.string().min(1, 'auth.errors.passwordTooShort'),
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
+
+const MAX_FAILURES = 3;
+const COOLDOWN_SECONDS = 15;
 
 export function LoginPage() {
   const { t } = useTranslation();
@@ -32,6 +35,8 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [failureCount, setFailureCount] = useState(0);
+  const [cooldownRemaining, setCooldownRemaining] = useState(0);
 
   const {
     register,
@@ -41,19 +46,40 @@ export function LoginPage() {
     resolver: zodResolver(loginSchema),
   });
 
+  // Cooldown timer
+  useEffect(() => {
+    if (cooldownRemaining <= 0) return;
+    const timer = setTimeout(() => setCooldownRemaining((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldownRemaining]);
+
+  const startCooldown = useCallback(() => {
+    setCooldownRemaining(COOLDOWN_SECONDS);
+  }, []);
+
   // Redirect if already authenticated
   if (user) {
     return <Navigate to="/profile" replace />;
   }
 
+  const isThrottled = cooldownRemaining > 0;
+
   const onSubmit = async (data: LoginFormData) => {
+    if (isThrottled) return;
     setIsLoading(true);
     setAuthError(null);
     const { error } = await signIn(data.email, data.password);
     if (error) {
       setAuthError(error.message);
       setIsLoading(false);
+      const newCount = failureCount + 1;
+      setFailureCount(newCount);
+      if (newCount >= MAX_FAILURES) {
+        startCooldown();
+        setFailureCount(0);
+      }
     } else {
+      setFailureCount(0);
       navigate('/profile');
     }
   };
@@ -72,6 +98,13 @@ export function LoginPage() {
             {authError && (
               <div className="rounded-md bg-destructive/10 border border-destructive/20 p-3">
                 <p className="text-sm text-destructive">{authError}</p>
+              </div>
+            )}
+            {isThrottled && (
+              <div className="rounded-md bg-destructive/10 border border-destructive/20 p-3">
+                <p className="text-sm text-destructive">
+                  {t('auth.errors.tooManyAttempts', { seconds: cooldownRemaining })}
+                </p>
               </div>
             )}
             <div className="space-y-2">
@@ -133,7 +166,7 @@ export function LoginPage() {
             </div>
           </CardContent>
           <CardFooter className="flex-col space-y-4">
-            <Button type="submit" className="w-full" loading={isLoading}>
+            <Button type="submit" className="w-full" loading={isLoading} disabled={isThrottled}>
               {t('auth.signIn')}
             </Button>
             <p className="text-sm text-muted-foreground text-center">

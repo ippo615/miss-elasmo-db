@@ -6,6 +6,9 @@ declare module 'leaflet/dist/images/*.png' {
   export default value;
 }
 
+// Self-hosted font package (CSS-only, no JS exports)
+declare module '@fontsource-variable/inter';
+
 // Environment variables
 interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL: string;

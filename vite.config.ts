@@ -25,8 +25,8 @@ export default defineConfig(({ mode }) => {
   const csp = [
     "default-src 'self'",
     scriptSrc,
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     "img-src 'self' https: data:",
     `connect-src ${connectSources.join(' ')}`,
     "frame-ancestors 'none'",
@@ -84,7 +84,7 @@ export default defineConfig(({ mode }) => {
   server: {
     port: 5173,
     strictPort: true,
-    host: true,
+    host: true, // Intentional: enables LAN access for testing on mobile devices
     headers: {
       'Content-Security-Policy': csp,
       'X-Content-Type-Options': 'nosniff',
@@ -97,7 +97,7 @@ export default defineConfig(({ mode }) => {
   preview: {
     port: 4173,
     strictPort: true,
-    host: true,
+    host: true, // Intentional: enables LAN access for testing on mobile devices
     headers: {
       'Content-Security-Policy': csp,
       'X-Content-Type-Options': 'nosniff',

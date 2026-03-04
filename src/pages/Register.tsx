@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import zxcvbn from 'zxcvbn';
 import { Mail, Lock, Eye, EyeOff, User } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
@@ -18,11 +19,54 @@ import {
 } from '../components/ui/Card';
 import { useAuth } from '../contexts';
 
+const STRENGTH_COLORS = [
+  'bg-destructive',        // 0 – Weak
+  'bg-destructive',        // 1 – Weak
+  'bg-orange-500',         // 2 – Fair
+  'bg-yellow-500',         // 3 – Good
+  'bg-green-500',          // 4 – Strong
+] as const;
+
+const STRENGTH_LABELS = [
+  'auth.passwordStrength.weak',
+  'auth.passwordStrength.weak',
+  'auth.passwordStrength.fair',
+  'auth.passwordStrength.good',
+  'auth.passwordStrength.strong',
+] as const;
+
+function PasswordStrengthMeter({ password }: { password: string }) {
+  const { t } = useTranslation();
+  if (!password) return null;
+
+  const { score } = zxcvbn(password);
+  const width = `${((score + 1) / 5) * 100}%`;
+
+  return (
+    <div className="space-y-1">
+      <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+        <div
+          className={`h-full rounded-full transition-all duration-300 ${STRENGTH_COLORS[score]}`}
+          style={{ width }}
+        />
+      </div>
+      <p className="text-xs text-muted-foreground">
+        {t(STRENGTH_LABELS[score])}
+      </p>
+    </div>
+  );
+}
+
 const registerSchema = z
   .object({
     fullName: z.string().min(1, 'auth.errors.nameRequired'),
     email: z.string().email('auth.errors.invalidEmail'),
-    password: z.string().min(8, 'auth.errors.passwordTooShort'),
+    password: z
+      .string()
+      .min(1, 'auth.errors.passwordTooShort')
+      .refine((val) => zxcvbn(val).score >= 2, {
+        message: 'auth.errors.passwordTooWeak',
+      }),
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -32,6 +76,9 @@ const registerSchema = z
 
 type RegisterFormData = z.infer<typeof registerSchema>;
 
+const MAX_FAILURES = 3;
+const COOLDOWN_SECONDS = 15;
+
 export function RegisterPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -40,28 +87,54 @@ export function RegisterPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [failureCount, setFailureCount] = useState(0);
+  const [cooldownRemaining, setCooldownRemaining] = useState(0);
 
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
   });
+
+  const passwordValue = watch('password', '');
+
+  // Cooldown timer
+  useEffect(() => {
+    if (cooldownRemaining <= 0) return;
+    const timer = setTimeout(() => setCooldownRemaining((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldownRemaining]);
+
+  const startCooldown = useCallback(() => {
+    setCooldownRemaining(COOLDOWN_SECONDS);
+  }, []);
 
   // Redirect if already authenticated
   if (user) {
     return <Navigate to="/profile" replace />;
   }
 
+  const isThrottled = cooldownRemaining > 0;
+
   const onSubmit = async (data: RegisterFormData) => {
+    if (isThrottled) return;
     setIsLoading(true);
     setAuthError(null);
     const { error } = await signUp(data.email, data.password, data.fullName);
     if (error) {
       setAuthError(error.message);
       setIsLoading(false);
+      const newCount = failureCount + 1;
+      setFailureCount(newCount);
+      if (newCount >= MAX_FAILURES) {
+        startCooldown();
+        setFailureCount(0);
+      }
     } else {
+      setFailureCount(0);
       navigate('/profile');
     }
   };
@@ -80,6 +153,13 @@ export function RegisterPage() {
             {authError && (
               <div className="rounded-md bg-destructive/10 border border-destructive/20 p-3">
                 <p className="text-sm text-destructive">{authError}</p>
+              </div>
+            )}
+            {isThrottled && (
+              <div className="rounded-md bg-destructive/10 border border-destructive/20 p-3">
+                <p className="text-sm text-destructive">
+                  {t('auth.errors.tooManyAttempts', { seconds: cooldownRemaining })}
+                </p>
               </div>
             )}
             <div className="space-y-2">
@@ -129,7 +209,7 @@ export function RegisterPage() {
                   icon={<Lock className="h-4 w-4" aria-hidden="true" />}
                   error={!!errors.password}
                   aria-describedby={
-                    errors.password ? 'password-error' : undefined
+                    errors.password ? 'password-error' : 'password-strength'
                   }
                   className="pr-10"
                   {...register('password')}
@@ -146,6 +226,9 @@ export function RegisterPage() {
                     <Eye className="h-4 w-4" aria-hidden="true" />
                   )}
                 </button>
+              </div>
+              <div id="password-strength">
+                <PasswordStrengthMeter password={passwordValue} />
               </div>
               {errors.password && (
                 <p id="password-error" className="text-sm text-destructive">
@@ -198,7 +281,7 @@ export function RegisterPage() {
             </div>
           </CardContent>
           <CardFooter className="flex-col space-y-4">
-            <Button type="submit" className="w-full" loading={isLoading}>
+            <Button type="submit" className="w-full" loading={isLoading} disabled={isThrottled}>
               {t('auth.signUp')}
             </Button>
             <p className="text-sm text-muted-foreground text-center">

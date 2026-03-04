@@ -1,6 +1,9 @@
 import { StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 
+// Import self-hosted Inter font
+import '@fontsource-variable/inter';
+
 // Import i18n configuration (must be before App)
 import './i18n';
 

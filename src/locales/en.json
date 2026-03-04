@@ -32,8 +32,16 @@
       "invalidEmail": "Please enter a valid email address",
       "passwordTooShort": "Password must be at least 8 characters",
       "passwordMismatch": "Passwords do not match",
+      "passwordTooWeak": "Password is too weak. Try a longer passphrase or mix of characters.",
       "invalidCredentials": "Invalid email or password",
-      "emailInUse": "This email is already registered"
+      "emailInUse": "This email is already registered",
+      "tooManyAttempts": "Too many failed attempts. Please wait {{seconds}} seconds."
+    },
+    "passwordStrength": {
+      "weak": "Weak",
+      "fair": "Fair",
+      "good": "Good",
+      "strong": "Strong"
     }
   },
   "form": {
