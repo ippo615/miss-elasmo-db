@@ -190,6 +190,14 @@
     "unauthorized": "Debe iniciar sesión para ver esta página",
     "networkError": "Error de red. Por favor verifique su conexión."
   },
+  "samples": {
+    "collector": {
+      "label": "Recolectado por:",
+      "signInToView": "Inicie sesión para ver la información de contacto del recolector",
+      "noPublicInfo": "No hay información de contacto pública disponible",
+      "noDirectContact": "(Sin correo ni teléfono disponible)"
+    }
+  },
   "search": {
     "title": "Buscar y Filtrar",
     "matchCount": "Mostrando {{count}} de {{total}} especímenes",

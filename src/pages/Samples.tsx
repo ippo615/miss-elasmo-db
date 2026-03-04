@@ -3,21 +3,103 @@
  * Displays all shark specimen samples with search, filtering, and actions
  */
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Plus, Loader2, AlertCircle, Trash2, MapPin } from 'lucide-react';
+import { Plus, Loader2, AlertCircle, Trash2, MapPin, User, Mail, Phone, Building, Lock } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
 import { SearchPanel } from '../components/search/SearchPanel';
 import { useSpecimenSearch } from '../hooks/useSpecimenSearch';
-import { useSpeciesContext } from '../contexts';
+import { useCollectorProfiles } from '../hooks/useCollectorProfiles';
+import { useSpeciesContext, useAuth } from '../contexts';
 import { isMockMode } from '../lib/mock-data';
 import { toTitleCase } from '../lib/utils';
+import type { ScientistProfile, ProfileVisibility } from '../types/database';
+
+/** Renders the public contact snippet for a collector. */
+function CollectorInfo({
+  profile,
+  isLoggedIn,
+}: {
+  profile: ScientistProfile | undefined;
+  isLoggedIn: boolean;
+}) {
+  const { t } = useTranslation();
+
+  if (!isLoggedIn) {
+    return (
+      <div className="flex items-center gap-1.5 text-xs text-muted-foreground italic">
+        <Lock className="h-3 w-3 flex-shrink-0" aria-hidden="true" />
+        {t('samples.collector.signInToView')}
+      </div>
+    );
+  }
+
+  if (!profile) return null;
+
+  const vis = (profile.visibility ?? {}) as ProfileVisibility;
+
+  // Collect visible contact fields
+  const parts: { icon: React.ReactNode; text: string }[] = [];
+
+  if (vis.name && profile.name) {
+    parts.push({
+      icon: <User className="h-3 w-3 flex-shrink-0" aria-hidden="true" />,
+      text: profile.name,
+    });
+  }
+
+  if (vis.institution && profile.institution) {
+    parts.push({
+      icon: <Building className="h-3 w-3 flex-shrink-0" aria-hidden="true" />,
+      text: profile.institution,
+    });
+  }
+
+  if (vis.email && profile.email) {
+    parts.push({
+      icon: <Mail className="h-3 w-3 flex-shrink-0" aria-hidden="true" />,
+      text: profile.email,
+    });
+  }
+
+  if (vis.phone && profile.phone) {
+    parts.push({
+      icon: <Phone className="h-3 w-3 flex-shrink-0" aria-hidden="true" />,
+      text: profile.phone,
+    });
+  }
+
+  const hasDirectContact = !!(vis.email && profile.email) || !!(vis.phone && profile.phone);
+
+  if (parts.length === 0) {
+    return (
+      <div className="text-xs text-muted-foreground italic">
+        {t('samples.collector.noPublicInfo')}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+      {parts.map((p, i) => (
+        <span key={i} className="inline-flex items-center gap-1">
+          {p.icon}
+          {p.text}
+        </span>
+      ))}
+      {!hasDirectContact && (
+        <span className="italic">{t('samples.collector.noDirectContact')}</span>
+      )}
+    </div>
+  );
+}
 
 export function SamplesPage() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { user } = useAuth();
   const {
     filteredSpecimens,
     totalCount,
@@ -39,6 +121,15 @@ export function SamplesPage() {
     deleteSpecimen,
   } = useSpecimenSearch();
   const { species, getSpeciesById } = useSpeciesContext();
+
+  // Collect user IDs from visible specimens and fetch their profiles
+  const collectorIds = useMemo(
+    () => filteredSpecimens.map((s) => s.user_id),
+    [filteredSpecimens]
+  );
+  const { profiles: collectorProfiles } = useCollectorProfiles(
+    user ? collectorIds : [] // only fetch when logged in
+  );
 
   // Apply species filter from URL parameter
   useEffect(() => {
@@ -177,19 +268,20 @@ export function SamplesPage() {
       {!isLoading && filteredSpecimens.length > 0 && (
         <div className="grid gap-4">
           {filteredSpecimens.map((specimen) => {
-            const species = specimen.species_id ? getSpeciesById(specimen.species_id) : null;
+            const speciesData = specimen.species_id ? getSpeciesById(specimen.species_id) : null;
+            const collectorProfile = collectorProfiles.get(specimen.user_id);
 
             return (
               <Card key={specimen.id}>
                 <CardContent className="p-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="space-y-1">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div className="space-y-1 flex-1 min-w-0">
                       <h3 className="font-semibold">
-                        {species ? toTitleCase(species.common_name) : 'Unknown Species'}
+                        {speciesData ? toTitleCase(speciesData.common_name) : 'Unknown Species'}
                       </h3>
-                      {species && (
+                      {speciesData && (
                         <p className="text-sm text-muted-foreground">
-                          {species.genus} {species.species}
+                          {speciesData.genus} {speciesData.species}
                         </p>
                       )}
                       <div className="flex flex-wrap gap-2 text-xs">
@@ -208,6 +300,17 @@ export function SamplesPage() {
                             {t(`options.sampleType.${specimen.sample_type}`)}
                           </span>
                         )}
+                      </div>
+
+                      {/* Collector contact info */}
+                      <div className="pt-1.5 border-t border-border/50 mt-2">
+                        <span className="text-xs font-medium text-muted-foreground">
+                          {t('samples.collector.label')}
+                        </span>
+                        <CollectorInfo
+                          profile={collectorProfile}
+                          isLoggedIn={!!user}
+                        />
                       </div>
                     </div>
 

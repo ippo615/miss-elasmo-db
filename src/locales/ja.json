@@ -190,6 +190,14 @@
     "unauthorized": "このページを表示するにはログインが必要です",
     "networkError": "ネットワークエラー。接続を確認してください。"
   },
+  "samples": {
+    "collector": {
+      "label": "採集者：",
+      "signInToView": "採集者の連絡先を表示するにはログインしてください",
+      "noPublicInfo": "公開されている連絡先情報はありません",
+      "noDirectContact": "（メールアドレス・電話番号は非公開）"
+    }
+  },
   "search": {
     "title": "検索とフィルター",
     "matchCount": "{{total}}件中{{count}}件を表示",

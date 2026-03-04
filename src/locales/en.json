@@ -190,6 +190,14 @@
     "unauthorized": "You must be signed in to view this page",
     "networkError": "Network error. Please check your connection."
   },
+  "samples": {
+    "collector": {
+      "label": "Collected by:",
+      "signInToView": "Sign in to view collector contact information",
+      "noPublicInfo": "No public contact information available",
+      "noDirectContact": "(No email or phone available)"
+    }
+  },
   "search": {
     "title": "Search & Filter",
     "matchCount": "Showing {{count}} of {{total}} specimens",
