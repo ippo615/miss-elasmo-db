@@ -7,6 +7,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { mockSpecimens, isMockMode } from '../lib/mock-data';
+import { useAuth } from '../contexts';
 import type { SharkSpecimen, SharkSpecimenInsert } from '../types/database';
 
 interface UseSpecimensResult {
@@ -23,6 +24,7 @@ interface UseSpecimensResult {
 let mockStore = [...mockSpecimens];
 
 export function useSpecimens(): UseSpecimensResult {
+  const { user } = useAuth();
   const [specimens, setSpecimens] = useState<SharkSpecimen[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
@@ -110,10 +112,10 @@ export function useSpecimens(): UseSpecimensResult {
   const updateSpecimen = useCallback(async (id: string, updates: Partial<SharkSpecimenInsert>): Promise<boolean> => {
     if (isMockMode()) {
       mockStore = mockStore.map(s =>
-        s.id === id ? { ...s, ...updates, updated_at: new Date().toISOString() } : s
+        s.id === id && s.user_id === user?.id ? { ...s, ...updates, updated_at: new Date().toISOString() } : s
       );
       setSpecimens(prev =>
-        prev.map(s => s.id === id ? { ...s, ...updates, updated_at: new Date().toISOString() } : s)
+        prev.map(s => s.id === id && s.user_id === user?.id ? { ...s, ...updates, updated_at: new Date().toISOString() } : s)
       );
       return true;
     }
@@ -122,7 +124,8 @@ export function useSpecimens(): UseSpecimensResult {
       const { error: supabaseError } = await supabase
         .from('shark_specimens')
         .update(updates)
-        .eq('id', id);
+        .eq('id', id)
+        .eq('user_id', user!.id);
 
       if (supabaseError) {
         throw new Error(supabaseError.message);
@@ -137,7 +140,7 @@ export function useSpecimens(): UseSpecimensResult {
       setError(err instanceof Error ? err : new Error('Failed to update specimen'));
       return false;
     }
-  }, []);
+  }, [user]);
 
   // Soft delete - sets deleted_at timestamp instead of removing the record
   const deleteSpecimen = useCallback(async (id: string): Promise<boolean> => {
@@ -145,7 +148,7 @@ export function useSpecimens(): UseSpecimensResult {
 
     if (isMockMode()) {
       mockStore = mockStore.map(s =>
-        s.id === id ? { ...s, deleted_at: deletedAt, updated_at: deletedAt } : s
+        s.id === id && s.user_id === user?.id ? { ...s, deleted_at: deletedAt, updated_at: deletedAt } : s
       );
       // Remove from visible specimens list
       setSpecimens(prev => prev.filter(s => s.id !== id));
@@ -156,7 +159,8 @@ export function useSpecimens(): UseSpecimensResult {
       const { error: supabaseError } = await supabase
         .from('shark_specimens')
         .update({ deleted_at: deletedAt })
-        .eq('id', id);
+        .eq('id', id)
+        .eq('user_id', user!.id);
 
       if (supabaseError) {
         throw new Error(supabaseError.message);
@@ -169,7 +173,7 @@ export function useSpecimens(): UseSpecimensResult {
       setError(err instanceof Error ? err : new Error('Failed to delete specimen'));
       return false;
     }
-  }, []);
+  }, [user]);
 
   return {
     specimens,

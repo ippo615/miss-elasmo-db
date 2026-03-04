@@ -64,7 +64,7 @@ const specimenSchema = z.object({
     lat: z.number().min(-90).max(90),
     lng: z.number().min(-180).max(180),
   }),
-  extendedInfo: z.string(),
+  extendedInfo: z.string().max(5000, 'Extended info must be 5000 characters or less'),
 });
 
 // Default form values

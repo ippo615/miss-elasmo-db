@@ -1,9 +1,38 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const supabaseUrl = env.VITE_SUPABASE_URL || '';
+
+  // Build CSP connect-src to include the configured Supabase origin
+  const connectSources = ["'self'", 'https://*.supabase.co'];
+  if (supabaseUrl && !supabaseUrl.includes('placeholder')) {
+    connectSources.push(supabaseUrl);
+  }
+  // Allow Vite HMR websockets in dev
+  if (mode !== 'production') {
+    connectSources.push('ws:');
+  }
+
+  // Vite injects inline scripts for module preloading — allow them in dev/preview
+  const scriptSrc = mode === 'production'
+    ? "script-src 'self'"
+    : "script-src 'self' 'unsafe-inline'";
+
+  const csp = [
+    "default-src 'self'",
+    scriptSrc,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' https: data:",
+    `connect-src ${connectSources.join(' ')}`,
+    "frame-ancestors 'none'",
+  ].join('; ');
+
+  return {
   plugins: [react()],
 
   // Path resolution
@@ -56,6 +85,12 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     host: true,
+    headers: {
+      'Content-Security-Policy': csp,
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    },
   },
 
   // Preview server (for testing production builds locally)
@@ -63,5 +98,12 @@ export default defineConfig({
     port: 4173,
     strictPort: true,
     host: true,
+    headers: {
+      'Content-Security-Policy': csp,
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    },
   },
+};
 });

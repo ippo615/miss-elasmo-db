@@ -24,13 +24,13 @@ import { defaultProfileVisibility } from '../types/database';
 
 // Form validation schema
 const profileSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  email: z.string().email('Invalid email address'),
-  bio: z.string(),
-  phone: z.string(),
-  address: z.string(),
-  institution: z.string(),
-  focusArea: z.string(),
+  name: z.string().min(1, 'Name is required').max(100, 'Name must be 100 characters or less'),
+  email: z.string().email('Invalid email address').max(254, 'Email must be 254 characters or less'),
+  bio: z.string().max(2000, 'Bio must be 2000 characters or less'),
+  phone: z.string().max(30, 'Phone must be 30 characters or less'),
+  address: z.string().max(300, 'Address must be 300 characters or less'),
+  institution: z.string().max(200, 'Institution must be 200 characters or less'),
+  focusArea: z.string().max(200, 'Research focus must be 200 characters or less'),
   visibility: z.object({
     name: z.boolean(),
     bio: z.boolean(),

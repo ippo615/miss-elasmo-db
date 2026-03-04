@@ -72,9 +72,17 @@ export function isMockMode(): boolean {
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
   const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-  return !supabaseUrl || !supabaseKey ||
-         supabaseUrl === 'https://placeholder.supabase.co' ||
-         supabaseKey === 'placeholder-key';
+  const isMissing = !supabaseUrl || !supabaseKey ||
+    supabaseUrl === 'https://placeholder.supabase.co' ||
+    supabaseKey === 'placeholder-key';
+
+  if (isMissing && import.meta.env.PROD) {
+    throw new Error(
+      'Supabase credentials are not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY environment variables.'
+    );
+  }
+
+  return isMissing;
 }
 
 // Mock scientist profile

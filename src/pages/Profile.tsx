@@ -140,7 +140,7 @@ export function ProfilePage() {
           <div className="flex items-start gap-6">
             {/* Avatar */}
             <div className="flex-shrink-0">
-              {profile.avatar_url ? (
+              {profile.avatar_url && profile.avatar_url.startsWith('https://') ? (
                 <img
                   src={profile.avatar_url}
                   alt={profile.name || 'Profile'}
