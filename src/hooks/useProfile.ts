@@ -77,11 +77,13 @@ export function useProfile(userId?: string): UseProfileResult {
       return true;
     }
 
+    if (!profile?.id) return false;
+
     try {
       const { error: supabaseError } = await supabase
         .from('user_profiles')
         .update(updates)
-        .eq('id', profile?.id);
+        .eq('id', profile.id);
 
       if (supabaseError) {
         throw new Error(supabaseError.message);

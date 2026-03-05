@@ -52,6 +52,8 @@ This runs the migration files in `supabase/migrations/` in order:
 - `20260303000001_profile_privacy.sql` — profile privacy fields
 - `20260304000000_add_specimen_availability.sql` — specimen availability column
 - `20260304000001_security_hardening.sql` — restricts profile PII access, prevents specimen ownership transfer
+- `20260305000000_security_audit_fixes.sql` — locks down RPC function, drops PII-leaking views, validates visibility JSONB
+- `20260305000001_fix_profile_access.sql` — moves profile function to private schema for secure view access
 
 Then seed the species reference data:
 
@@ -68,6 +70,7 @@ supabase db execute --file supabase/seed.sql
    - Paste contents of `supabase/migrations/20260303000001_profile_privacy.sql` and execute
    - Paste contents of `supabase/migrations/20260304000000_add_specimen_availability.sql` and execute
    - Paste contents of `supabase/migrations/20260304000001_security_hardening.sql` and execute
+   - Paste contents of `supabase/migrations/20260305000000_security_audit_fixes.sql` and execute
 3. Paste contents of `supabase/seed.sql` and execute (seeds 1,100+ shark species)
 
 ---

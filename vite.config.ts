@@ -8,7 +8,7 @@ export default defineConfig(({ mode }) => {
   const supabaseUrl = env.VITE_SUPABASE_URL || '';
 
   // Build CSP connect-src to include the configured Supabase origin
-  const connectSources = ["'self'", 'https://*.supabase.co'];
+  const connectSources = ["'self'", 'https://*.supabase.co', 'https://*.tile.openstreetmap.org'];
   if (supabaseUrl && !supabaseUrl.includes('placeholder')) {
     connectSources.push(supabaseUrl);
   }
