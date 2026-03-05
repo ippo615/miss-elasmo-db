@@ -1,0 +1,225 @@
+# Deploying Shark Sample Database to Supabase
+
+Complete guide to deploying the app with Supabase (database + auth) and Supabase static hosting for the frontend.
+
+---
+
+## Prerequisites
+
+- [Node.js](https://nodejs.org/) v18+
+- [Supabase CLI](https://supabase.com/docs/guides/cli/getting-started) (`npm install -g supabase`)
+- A [Supabase account](https://supabase.com)
+
+---
+
+## 1. Create a Supabase Project
+
+1. Go to [supabase.com/dashboard](https://supabase.com/dashboard) and click **New Project**
+2. Choose an organization, enter a project name (e.g. `shark-samples`), set a database password, and select a region
+3. Wait for the project to finish provisioning (~2 minutes)
+
+Once ready, note these values from **Project Settings > API**:
+- **Project URL** — looks like `https://abcdefghij.supabase.co`
+- **anon / public key** — a long `eyJ...` JWT string
+
+---
+
+## 2. Set Up the Database
+
+### Option A: Push migrations with the Supabase CLI (recommended)
+
+Link your local project to the remote Supabase project, then push migrations and seed data:
+
+```bash
+cd shark-samples
+
+# Log in to Supabase (opens a browser)
+supabase login
+
+# Link to your remote project (you'll be prompted for the database password)
+supabase link --project-ref <your-project-ref>
+```
+
+The project ref is the subdomain of your project URL (e.g. `abcdefghij` from `https://abcdefghij.supabase.co`).
+
+```bash
+# Push all migrations to the remote database
+supabase db push
+```
+
+This runs the migration files in `supabase/migrations/` in order:
+- `20260303000000_initial_schema.sql` — tables, indexes, RLS policies, triggers, views
+- `20260303000001_profile_privacy.sql` — profile privacy fields
+- `20260304000000_add_specimen_availability.sql` — specimen availability column
+- `20260304000001_security_hardening.sql` — restricts profile PII access, prevents specimen ownership transfer
+
+Then seed the species reference data:
+
+```bash
+# Connect to the remote database and run the seed file
+supabase db execute --file supabase/seed.sql
+```
+
+### Option B: Run SQL manually
+
+1. In your Supabase dashboard, go to **SQL Editor**
+2. Run each migration file in order:
+   - Paste contents of `supabase/migrations/20260303000000_initial_schema.sql` and execute
+   - Paste contents of `supabase/migrations/20260303000001_profile_privacy.sql` and execute
+   - Paste contents of `supabase/migrations/20260304000000_add_specimen_availability.sql` and execute
+   - Paste contents of `supabase/migrations/20260304000001_security_hardening.sql` and execute
+3. Paste contents of `supabase/seed.sql` and execute (seeds 1,100+ shark species)
+
+---
+
+## 3. Configure Auth
+
+In the Supabase dashboard under **Authentication > Providers**:
+
+1. **Email** is enabled by default — this is all the app needs
+2. Under **Authentication > URL Configuration**, set:
+   - **Site URL**: your production URL (e.g. `https://abcdefghij.supabase.co` if using Supabase hosting, or your custom domain)
+   - **Redirect URLs**: add the same URL
+
+### Security settings (important)
+
+Under **Authentication > Settings**:
+
+3. **Enable email confirmation** — turn on "Enable email confirmations" so users must verify their email before signing in. Without this, anyone can create accounts with fake email addresses.
+4. **Minimum password length** — set to **8** or higher. The app enforces password strength client-side via zxcvbn, but direct API signups bypass client-side checks. Setting a server-side minimum provides a baseline.
+5. **Rate limiting** — Supabase applies server-side rate limits to auth endpoints (sign-in, sign-up, token refresh). The defaults are reasonable but review them under Authentication > Rate Limits and tighten if needed. The app's client-side login cooldown is a UX feature, not a security control.
+
+Optional: Under **Authentication > Email Templates**, customize the confirmation and password reset email templates.
+
+---
+
+## 4. Configure Environment Variables and Build
+
+Create a `.env` file (or `.env.production`) in the `shark-samples/` directory:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` with your Supabase project credentials:
+
+```
+VITE_SUPABASE_URL=https://abcdefghij.supabase.co
+VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+```
+
+Then build the app:
+
+```bash
+npm install
+npm run build
+```
+
+This produces a `dist/` folder with the static files.
+
+---
+
+## 5. Deploy the Frontend
+
+### Option A: Supabase Static Hosting (Edge Functions + Storage)
+
+Supabase doesn't have a built-in static site host, but you can serve the app from **Supabase Storage** with a public bucket:
+
+1. In the Supabase dashboard, go to **Storage** and create a new bucket called `website`
+2. Set the bucket to **Public**
+3. Upload all files from the `dist/` folder to the bucket, preserving the directory structure:
+
+```bash
+# Upload dist/ contents to the website bucket
+# Using the Supabase CLI:
+find dist -type f | while read file; do
+  dest="${file#dist/}"
+  supabase storage cp "$file" "ss:///website/$dest"
+done
+```
+
+4. The files are accessible at: `https://abcdefghij.supabase.co/storage/v1/object/public/website/index.html`
+
+> **Note**: This approach doesn't handle SPA routing (deep links like `/samples/123` will 404). For proper SPA support, use one of the alternatives below.
+
+### Option B: Vercel (recommended for SPA)
+
+```bash
+npm install -g vercel
+cd shark-samples
+vercel
+```
+
+Vercel auto-detects Vite and handles SPA routing. The included `vercel.json` configures security headers (CSP, X-Frame-Options, etc.) and SPA rewrites automatically.
+
+Set environment variables in the Vercel dashboard:
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+
+### Option C: Netlify
+
+```bash
+npm install -g netlify-cli
+cd shark-samples
+netlify deploy --prod
+```
+
+The included `netlify.toml` configures the build command, publish directory, SPA redirects, and security headers (CSP, X-Frame-Options, etc.) automatically.
+
+Set environment variables in the Netlify dashboard.
+
+### Option D: Any static host (GitHub Pages, Cloudflare Pages, etc.)
+
+Upload the `dist/` folder to any static host. Ensure:
+1. SPA fallback is configured (all routes serve `index.html`)
+2. Environment variables are set at build time (they're baked into the bundle by Vite)
+3. **Security headers** are configured on the hosting platform. At minimum, set:
+   - `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https: data:; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'`
+   - `X-Content-Type-Options: nosniff`
+   - `X-Frame-Options: DENY`
+   - `Referrer-Policy: strict-origin-when-cross-origin`
+
+---
+
+## 6. Post-Deployment Checklist
+
+- [ ] **Auth redirect URL** — In Supabase dashboard > Authentication > URL Configuration, ensure the Site URL and Redirect URLs match your deployed frontend URL
+- [ ] **Test sign-up** — Create an account and verify the confirmation email works
+- [ ] **Test specimen creation** — Create a specimen and verify it persists
+- [ ] **Test availability toggle** — Mark a specimen as unavailable and verify the badge appears
+- [ ] **RLS policies** — Verify that users can only edit/delete their own specimens (try viewing another user's specimen)
+- [ ] **CORS** — If using a custom domain, no extra CORS config is needed for Supabase (the client SDK handles it via the anon key)
+
+---
+
+## Environment Variables Reference
+
+| Variable | Description | Where to find |
+|----------|-------------|---------------|
+| `VITE_SUPABASE_URL` | Supabase project API URL | Dashboard > Project Settings > API > Project URL |
+| `VITE_SUPABASE_ANON_KEY` | Supabase public/anon key | Dashboard > Project Settings > API > Project API keys > anon/public |
+
+These are **build-time** variables (prefixed with `VITE_`). They are embedded into the JavaScript bundle during `npm run build` and are safe to expose publicly (the anon key is designed to be public — security is enforced by RLS policies on the database).
+
+---
+
+## Updating After Code Changes
+
+```bash
+# Pull latest code, rebuild, and redeploy
+npm run build
+
+# Then re-upload dist/ to your hosting provider
+# e.g. for Vercel: vercel --prod
+# e.g. for Netlify: netlify deploy --prod --dir=dist
+```
+
+## Applying New Migrations
+
+When new migration files are added to `supabase/migrations/`:
+
+```bash
+supabase db push
+```
+
+Or paste and run the new migration SQL in the Supabase SQL Editor.
