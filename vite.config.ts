@@ -34,6 +34,8 @@ export default defineConfig(({ mode }) => {
   ].join('; ');
 
   return {
+  // Base path for GitHub Pages deployment (repo name)
+  base: mode === 'production' ? '/miss-elasmo-db/' : '/',
   plugins: [react()],
 
   // Path resolution

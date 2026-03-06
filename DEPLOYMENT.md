@@ -131,7 +131,23 @@ This produces a `dist/` folder with the static files.
 
 > **Known limitation:** Supabase Storage public buckets force all served files to `Content-Type: text/plain`, regardless of the MIME type set during upload or shown in the dashboard. This means HTML, CSS, and JS files will not be interpreted correctly by browsers. This was manually verified and tested (via both the CLI `--content-type` flag and manual dashboard uploads) with no workaround found. Supabase Storage also does not handle SPA routing (deep links like `/samples/123` will 404). **Use one of the options below instead.**
 
-### Option A: Vercel (recommended for SPA)
+### Option A: GitHub Pages (recommended)
+
+The included `.github/workflows/deploy.yml` automatically builds and deploys to GitHub Pages on every push to `main`.
+
+**Setup:**
+
+1. In your GitHub repo, go to **Settings > Pages > Source** and select **GitHub Actions**
+2. Go to **Settings > Variables and secrets > Actions > Variables** and add:
+   - `VITE_SUPABASE_URL` — your Supabase project URL
+   - `VITE_SUPABASE_ANON_KEY` — your anon/public key
+3. Push to `main` — the workflow will build and deploy automatically
+
+Your site will be available at `https://<username>.github.io/<repo-name>/`.
+
+> **Note:** The app uses `HashRouter` so SPA routing works without server-side configuration. The Vite `base` path is set automatically in production to match the GitHub Pages subdirectory.
+
+### Option B: Vercel
 
 ```bash
 npm install -g vercel
@@ -145,7 +161,7 @@ Set environment variables in the Vercel dashboard:
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_ANON_KEY`
 
-### Option B: Netlify
+### Option C: Netlify
 
 ```bash
 npm install -g netlify-cli
@@ -157,7 +173,7 @@ The included `netlify.toml` configures the build command, publish directory, SPA
 
 Set environment variables in the Netlify dashboard.
 
-### Option C: Any static host (GitHub Pages, Cloudflare Pages, etc.)
+### Option D: Any static host (Cloudflare Pages, etc.)
 
 Upload the `dist/` folder to any static host. Ensure:
 1. SPA fallback is configured (all routes serve `index.html`)
