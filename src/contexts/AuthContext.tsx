@@ -59,6 +59,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       password,
       options: {
         data: { full_name: fullName },
+        emailRedirectTo: window.location.origin + import.meta.env.BASE_URL,
       },
     });
     return { error: error ? new Error(error.message) : null };

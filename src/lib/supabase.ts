@@ -24,8 +24,11 @@ export const supabase = createClient(
       persistSession: true,
       // Auto refresh token before expiry
       autoRefreshToken: true,
-      // Detect session from URL (for OAuth callbacks)
+      // Detect session from URL (for email confirmation callbacks)
       detectSessionInUrl: true,
+      // Use PKCE flow so tokens arrive as query params (?code=...)
+      // instead of URL fragments (#access_token=...) which conflict with HashRouter
+      flowType: 'pkce',
     },
   }
 );
