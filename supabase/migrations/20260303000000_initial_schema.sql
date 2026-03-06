@@ -12,9 +12,6 @@
 -- - user_profiles → shark_specimens: 1:N (scientist owns many samples)
 -- - species → shark_specimens: 1:N (species referenced by many samples)
 
--- Enable necessary extensions
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
 -- ============================================
 -- ENUM TYPES
 -- ============================================
@@ -113,7 +110,7 @@ CREATE TRIGGER update_user_profiles_updated_at
 
 -- Shark specimens/samples table
 CREATE TABLE shark_specimens (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
 
   -- Biological data
