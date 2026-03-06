@@ -57,12 +57,13 @@ This runs the migration files in `supabase/migrations/` in order:
 - `20260305000000_security_audit_fixes.sql` — locks down RPC function, drops PII-leaking views, validates visibility JSONB
 - `20260305000001_fix_profile_access.sql` — moves profile function to private schema for secure view access
 
-Then seed the species reference data:
+Then seed the species reference data using `psql` with your database connection string (found in Supabase Dashboard > Project Settings > Database > Connection string):
 
 ```bash
-# Connect to the remote database and run the seed file
-supabase db execute --file supabase/seed.sql
+psql "postgresql://postgres:[PASSWORD]@db.[PROJECT-REF].supabase.co:5432/postgres" -f supabase/seed.sql
 ```
+
+Alternatively, paste the contents of `supabase/seed.sql` into the **SQL Editor** in the Supabase dashboard and execute it there.
 
 ### Option B: Run SQL manually
 
@@ -126,28 +127,11 @@ This produces a `dist/` folder with the static files.
 
 ## 5. Deploy the Frontend
 
-### Option A: Supabase Static Hosting (Edge Functions + Storage)
+### ~~Option A: Supabase Static Hosting (Storage)~~ — Not recommended
 
-Supabase doesn't have a built-in static site host, but you can serve the app from **Supabase Storage** with a public bucket:
+> **Known limitation:** Supabase Storage public buckets force all served files to `Content-Type: text/plain`, regardless of the MIME type set during upload or shown in the dashboard. This means HTML, CSS, and JS files will not be interpreted correctly by browsers. This was manually verified and tested (via both the CLI `--content-type` flag and manual dashboard uploads) with no workaround found. Supabase Storage also does not handle SPA routing (deep links like `/samples/123` will 404). **Use one of the options below instead.**
 
-1. In the Supabase dashboard, go to **Storage** and create a new bucket called `website`
-2. Set the bucket to **Public**
-3. Upload all files from the `dist/` folder to the bucket, preserving the directory structure:
-
-```bash
-# Upload dist/ contents to the website bucket
-# Using the Supabase CLI:
-find dist -type f | while read file; do
-  dest="${file#dist/}"
-  supabase storage cp "$file" "ss:///website/$dest"
-done
-```
-
-4. The files are accessible at: `https://abcdefghij.supabase.co/storage/v1/object/public/website/index.html`
-
-> **Note**: This approach doesn't handle SPA routing (deep links like `/samples/123` will 404). For proper SPA support, use one of the alternatives below.
-
-### Option B: Vercel (recommended for SPA)
+### Option A: Vercel (recommended for SPA)
 
 ```bash
 npm install -g vercel
@@ -161,7 +145,7 @@ Set environment variables in the Vercel dashboard:
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_ANON_KEY`
 
-### Option C: Netlify
+### Option B: Netlify
 
 ```bash
 npm install -g netlify-cli
@@ -173,7 +157,7 @@ The included `netlify.toml` configures the build command, publish directory, SPA
 
 Set environment variables in the Netlify dashboard.
 
-### Option D: Any static host (GitHub Pages, Cloudflare Pages, etc.)
+### Option C: Any static host (GitHub Pages, Cloudflare Pages, etc.)
 
 Upload the `dist/` folder to any static host. Ensure:
 1. SPA fallback is configured (all routes serve `index.html`)
