@@ -10,6 +10,8 @@ Complete guide to deploying the app with Supabase (database + auth) and Supabase
 - [Supabase CLI](https://supabase.com/docs/guides/cli/getting-started) (`npm install -g supabase`)
 - A [Supabase account](https://supabase.com)
 
+> **Note:** If the global install of `supabase` fails with "Installing Supabase CLI as a global module is not supported", you can skip it — the CLI is already included as a dev dependency. Run `npm install` and then use `npx supabase` in place of `supabase` for all commands in this guide.
+
 ---
 
 ## 1. Create a Supabase Project
